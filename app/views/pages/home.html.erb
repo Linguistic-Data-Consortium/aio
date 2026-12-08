@@ -1,17 +1,54 @@
-<h1>Aio</h1>
-<%= render "layouts/flash" %>
+<% if authenticated? && (Current.user.act_it_out? || Current.user.admin?) %>
+  <%#
+    What to open, as cards (after ugain's users_choice.svelte): Act it Out for
+    those who may use it (User#act_it_out?), My Dashboard for admins.
+  %>
+  <div class="card-page">
+    <div class="card-page-inner">
+      <header>
+        <h1>Welcome</h1>
+        <p>Choose what to open</p>
+      </header>
+      <%= render "layouts/flash" %>
 
-<% if authenticated? %>
-  <p>Signed in as <%= Current.user.email_address %>. <%= link_to "Your account", account_path %></p>
-  <% if Current.user.admin? %>
-    <p>
-      <%= link_to "Users", users_path %> &middot;
-      <%= link_to "Accounts awaiting activation", unactivated_users_path %> &middot;
-      <%= link_to "Invitations", invites_path %> &middot;
-      <%= link_to "Groups", groups_path %>
-    </p>
-  <% end %>
-  <%= button_to "Sign out", session_path, method: :delete %>
+      <div class="cards">
+        <% if Current.user.act_it_out? %>
+          <%= link_to act_it_out_path, class: "card" do %>
+            <div class="badge">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+              </svg>
+            </div>
+            <h2>Act it Out</h2>
+            <p>Read The Three Little Pigs out loud</p>
+          <% end %>
+        <% end %>
+
+        <% if Current.user.admin? %>
+          <%= link_to dashboard_path, class: "card purple" do %>
+            <div class="badge">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h4a1 1 0 011 1v5a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM14 5a1 1 0 011-1h4a1 1 0 011 1v2a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zM14 12a1 1 0 011-1h4a1 1 0 011 1v7a1 1 0 01-1 1h-4a1 1 0 01-1-1v-7z"></path>
+              </svg>
+            </div>
+            <h2>My Dashboard</h2>
+            <p>Users, invitations and groups</p>
+          <% end %>
+        <% end %>
+      </div>
+
+      <%= render "signed_in_footer" %>
+    </div>
+  </div>
 <% else %>
-  <p><%= link_to "Sign in", new_session_path %> or <%= link_to "sign up", signup_path %>.</p>
+  <h1>Aio</h1>
+  <%= render "layouts/flash" %>
+
+  <% if authenticated? %>
+    <p>Signed in as <%= Current.user.email_address %>. <%= link_to "Your account", account_path %></p>
+    <%= button_to "Sign out", session_path, method: :delete %>
+  <% else %>
+    <p><%= link_to "Sign in", new_session_path %> or <%= link_to "sign up", signup_path %>.</p>
+  <% end %>
 <% end %>

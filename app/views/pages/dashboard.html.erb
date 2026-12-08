@@ -1,0 +1,12 @@
+<% content_for :title, "Dashboard" %>
+<h1>Dashboard</h1>
+<%= render "layouts/flash" %>
+
+<ul>
+  <li><%= link_to "Users", users_path %>: every account, and password-reset links</li>
+  <li><%= link_to "Accounts awaiting activation", unactivated_users_path %></li>
+  <li><%= link_to "Invitations", invites_path %></li>
+  <li><%= link_to "Groups", groups_path %>: members of <%= User::ACT_IT_OUT_GROUP %> may use Act it Out</li>
+</ul>
+
+<p><%= link_to "Home", root_path %></p>

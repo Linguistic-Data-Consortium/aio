@@ -1,0 +1,21 @@
+<% content_for :title, "Act it Out" %>
+<div class="card-page warm">
+  <div class="card-page-inner">
+    <header>
+      <%= link_to "← Back", root_path, class: "back" %>
+      <h1>Act it Out</h1>
+      <p>The Three Little Pigs — choose a version</p>
+    </header>
+    <%= render "layouts/flash" %>
+
+    <div class="cards">
+      <% ActItOutController::VERSIONS.each do |letter, v| %>
+        <%= link_to act_it_out_version_path(letter), class: "card #{'orange' if letter == 'b'}" do %>
+          <div class="badge"><%= letter.upcase %></div>
+          <h2><%= v[:title] %></h2>
+          <p><%= v[:description] %></p>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+</div>

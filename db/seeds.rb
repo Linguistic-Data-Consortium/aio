@@ -7,3 +7,6 @@
 #   ["Action", "Comedy", "Drama", "Horror"].each do |genre_name|
 #     MovieGenre.find_or_create_by!(name: genre_name)
 #   end
+
+# The group whose members may use Act it Out (User::ACT_IT_OUT_GROUP).
+Group.find_or_create_by!(name: User::ACT_IT_OUT_GROUP)

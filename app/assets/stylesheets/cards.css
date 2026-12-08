@@ -1,0 +1,74 @@
+/*
+  The card pages: home's choice of what to open, and Act it Out's choice of
+  version. After ugain's (users_choice.svelte), in plain CSS: this app has no
+  CSS framework.
+*/
+.card-page {
+  min-height: 100vh;
+  margin: -8px;               /* the body's default margin: edge to edge */
+  padding: 2rem 1.5rem;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: system-ui, sans-serif;
+  background: linear-gradient(to bottom right, #eff6ff, #e0e7ff);
+}
+.card-page.warm { background: linear-gradient(to bottom right, #fffbeb, #ffedd5); }
+
+.card-page-inner { width: 100%; max-width: 56rem; }
+.card-page header { text-align: center; margin-bottom: 3rem; }
+.card-page h1 { font-size: 2.25rem; color: #111827; margin: 0 0 .75rem; }
+.card-page header p { font-size: 1.25rem; color: #4b5563; margin: 0; }
+
+.card-page .back { display: inline-block; color: #6b7280; text-decoration: none; margin-bottom: 1rem; }
+.card-page .back:hover { color: #374151; }
+
+.cards { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.5rem; }
+
+.card {
+  --accent: #f59e0b; --accent-light: #fef3c7; --accent-text: #d97706;
+  display: block;
+  width: 100%;
+  max-width: 22rem;
+  box-sizing: border-box;
+  padding: 2rem;
+  text-align: center;
+  text-decoration: none;
+  background: white;
+  border: 2px solid transparent;
+  border-radius: .75rem;
+  box-shadow: 0 10px 15px -3px rgb(0 0 0 / .1), 0 4px 6px -4px rgb(0 0 0 / .1);
+  transition: all .3s;
+}
+.card:hover {
+  border-color: var(--accent);
+  box-shadow: 0 25px 50px -12px rgb(0 0 0 / .25);
+  transform: translateY(-.25rem);
+}
+.card.purple { --accent: #a855f7; --accent-light: #f3e8ff; --accent-text: #9333ea; }
+.card.orange { --accent: #f97316; --accent-light: #ffedd5; --accent-text: #ea580c; }
+
+.card .badge {
+  width: 4rem; height: 4rem;
+  margin: 0 auto 1rem;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--accent-light);
+  color: var(--accent-text);
+  font-size: 1.5rem; font-weight: 700;
+  transition: all .3s;
+}
+.card:hover .badge { background: var(--accent); color: white; }
+.card .badge svg { width: 2rem; height: 2rem; }
+.card h2 { font-size: 1.5rem; font-weight: 600; color: #111827; margin: 0 0 .5rem; }
+.card p { color: #4b5563; margin: 0; }
+
+.card-page footer { text-align: center; margin-top: 3rem; color: #6b7280; }
+.card-page footer form { display: inline; }
+.card-page footer a, .card-page footer button {
+  color: #6b7280; background: none; border: 0; padding: 0; font: inherit; text-decoration: underline; cursor: pointer;
+}
+
+.card-page .splash { text-align: center; }
+.card-page .splash .badge { width: 6rem; height: 6rem; font-size: 2.5rem; margin-bottom: 1.5rem; }

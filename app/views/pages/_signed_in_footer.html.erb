@@ -1,0 +1,5 @@
+<footer>
+  Signed in as <%= Current.user.email_address %> &middot;
+  <%= link_to "Your account", account_path %> &middot;
+  <%= button_to "Sign out", session_path, method: :delete %>
+</footer>

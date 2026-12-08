@@ -120,6 +120,14 @@ class User < ApplicationRecord
     UserMailer.invite(self).deliver_now
   end
 
+  # Members of this group, and admins, may use Act it Out. The group is made
+  # by db/seeds.rb; it's found by name, so renaming it takes their access away.
+  ACT_IT_OUT_GROUP = "Act It Out Test"
+
+  def act_it_out?
+    admin? || groups.where("LOWER(groups.name) = ?", ACT_IT_OUT_GROUP.downcase).exists?
+  end
+
   def display_name
     name.presence || email_address
   end

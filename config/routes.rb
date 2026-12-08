@@ -63,5 +63,12 @@ Rails.application.routes.draw do
   # activate the account by hand, and this page says so.
   get "/awaiting_activation", to: "pages#awaiting_activation", as: :awaiting_activation
 
+  # Act it Out's container pages (ActItOutController): the choice of version,
+  # and each version's page.
+  get "/act_it_out", to: "act_it_out#index", as: :act_it_out
+  get "/act_it_out/:version", to: "act_it_out#show", as: :act_it_out_version, constraints: { version: /[ab]/ }
+
+  get "/dashboard", to: "pages#dashboard", as: :dashboard
+
   root "pages#home"
 end
