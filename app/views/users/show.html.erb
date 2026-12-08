@@ -1,0 +1,42 @@
+<% content_for :title, "Your account" %>
+<h1>Your account</h1>
+<%= render "layouts/flash" %>
+
+<%#
+  One plain page. This app has no annotation dashboard and none of the tables
+  the sibling apps put an account inside, so the account is just the account.
+%>
+<dl>
+  <dt>Email</dt>
+  <dd><%= @user.email_address %></dd>
+
+  <dt>Name</dt>
+  <dd><%= @user.name.presence || "—" %></dd>
+
+  <dt>Status</dt>
+  <dd>
+    <%= @user.activated? ? "Active" : "Awaiting activation" %>
+    <% if @user.activated_at %>
+      since <%= @user.activated_at.to_date %>
+    <% end %>
+  </dd>
+
+  <% if @user.admin? %>
+    <dt>Role</dt>
+    <dd>Administrator</dd>
+  <% end %>
+</dl>
+
+<p>
+  <%= link_to "Change your password", new_password_path %>
+</p>
+
+<% if @user.admin? %>
+  <p><%= link_to "Accounts awaiting activation", unactivated_users_path %></p>
+<% end %>
+
+<p>
+  <%= link_to "Home", root_path %>
+  &middot;
+  <%= button_to "Sign out", session_path, method: :delete %>
+</p>

@@ -1,0 +1,12 @@
+<h1>Aio</h1>
+<%= render "layouts/flash" %>
+
+<% if authenticated? %>
+  <p>Signed in as <%= Current.user.email_address %>. <%= link_to "Your account", account_path %></p>
+  <% if Current.user.admin? %>
+    <p><%= link_to "Accounts awaiting activation", unactivated_users_path %></p>
+  <% end %>
+  <%= button_to "Sign out", session_path, method: :delete %>
+<% else %>
+  <p><%= link_to "Sign in", new_session_path %> or <%= link_to "sign up", signup_path %>.</p>
+<% end %>

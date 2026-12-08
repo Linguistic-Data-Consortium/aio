@@ -16,6 +16,15 @@ module Aio
     # Common ones are `templates`, `generators`, or `middleware`, for example.
     config.autoload_lib(ignore: %w[assets tasks])
 
+    # Outbound email is opt-in. When off (the default), the account-activation
+    # and password-reset flows fall back to their mailless variants.
+    #
+    # Set MAIL_ENABLED: true under env.clear in config/deploy.yml when this app
+    # gets SMTP credentials — and set it in the *same* change, because an
+    # instance with mail working and this flag unset tells users it sends no
+    # email while sending it. app_comparison/drift.md section 0at.
+    config.x.mail_enabled = ENV["MAIL_ENABLED"] == "true"
+
     # Configuration for the application, engines, and railties goes here.
     #
     # These settings can be overridden in specific environments using the files

@@ -33,3 +33,15 @@
 # Ignore key files for decrypting credentials and more.
 /config/*.key
 
+# TLS material, if this app takes the self-signed-certificate deploy route the
+# siblings document: that has the operator generate config/privkey.pem and
+# config/fullchain.pem inside the checkout. Nothing matching it is tracked, so
+# the rule is prevention — a private key committed once is compromised even
+# after a later commit removes it.
+#
+# Its own block below the blank line, not appended under /config/*.key: Rails'
+# key-file generator matches that block verbatim and appends a duplicate when
+# it doesn't match, so `bin/rails credentials:edit` would dirty a clean clone.
+# app_comparison/drift.md section 2.
+/config/*.pem
+

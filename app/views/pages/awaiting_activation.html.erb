@@ -1,0 +1,12 @@
+<h1>Account created — awaiting activation</h1>
+
+<p>
+  Thanks for signing up<% if @email %> (<strong><%= @email %></strong>)<% end %>.
+  This instance isn't configured to send email, so an administrator has to
+  activate your account manually before you can sign in.
+</p>
+<p>
+  Reach out to your administrator with the email address above; they'll flip
+  your account to active. You'll then be able to sign in normally.
+</p>
+<p><%= link_to "Back to home", root_path %></p>

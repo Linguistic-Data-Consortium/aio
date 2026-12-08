@@ -1,0 +1,29 @@
+<h1>Accounts awaiting activation</h1>
+<%= render "layouts/flash" %>
+
+<%#
+  Server-rendered, where the sibling apps answer this as JSON to a Svelte
+  dashboard: this app has no JS build, so the list and its buttons are plain
+  HTML. Activating is a POST because it changes something.
+%>
+<% if @users.empty? %>
+  <p>No accounts are waiting.</p>
+<% else %>
+  <table>
+    <thead>
+      <tr><th>Email address</th><th>Name</th><th>Signed up</th><th></th></tr>
+    </thead>
+    <tbody>
+      <% @users.each do |u| %>
+        <tr>
+          <td><%= u.email_address %></td>
+          <td><%= u.name %></td>
+          <td><%= u.created_at.to_fs(:short) %></td>
+          <td><%= button_to "Activate", activate_user_path(u), method: :post %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>
+
+<p><%= link_to "Back to home", root_path %></p>

@@ -1,0 +1,42 @@
+<h1>Sign up</h1>
+<%= render "layouts/flash" %>
+
+<%= form_with model: @user, url: signup_path do |f| %>
+  <% if @user.errors.any? %>
+    <ul class="errors">
+      <% @user.errors.full_messages.each do |m| %><li><%= m %></li><% end %>
+    </ul>
+  <% end %>
+
+  <div>
+    <%= f.label :name, "User name" %>
+    <%= f.text_field :name %>
+  </div>
+  <div>
+    <%= f.label :email_address %>
+    <%= f.email_field :email_address, required: true %>
+    <%#
+      What happens next depends on the instance, so the form must not promise a
+      link it cannot send. Same conditional as the sibling apps', and the same
+      reason: drift.md section 3.
+    %>
+    <p class="hint">
+      <% if Rails.application.config.x.mail_enabled %>
+        We will email you a link to activate the account.
+      <% else %>
+        This instance doesn't send email. Your address identifies the account
+        and is how an administrator can reach you — after signing up you will
+        wait for one of them to activate it, rather than getting a link.
+      <% end %>
+    </p>
+  </div>
+  <div>
+    <%= f.label :password %>
+    <%= f.password_field :password, required: true, autocomplete: "new-password" %>
+  </div>
+  <div>
+    <%= f.label :password_confirmation, "Confirm password" %>
+    <%= f.password_field :password_confirmation, required: true, autocomplete: "new-password" %>
+  </div>
+  <%= f.submit "Sign up" %>
+<% end %>

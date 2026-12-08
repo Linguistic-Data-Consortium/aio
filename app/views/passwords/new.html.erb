@@ -1,0 +1,21 @@
+<h1>Reset your password</h1>
+<%= render "layouts/flash" %>
+
+<%#
+  Plain markup, not sonore_etude's: that app has Tailwind and this one has no
+  CSS framework at all, so its classes would carry none of the styling and
+  only noise. Same two branches, same controller constant.
+%>
+<% if !Rails.application.config.x.mail_enabled %>
+  <p class="notice"><%= PasswordsController::MAILLESS_NOTICE %></p>
+<% else %>
+  <%= form_with url: passwords_path do |f| %>
+    <div>
+      <%= f.label :email_address, "Email address" %>
+      <%= f.email_field :email_address, required: true, autofocus: true, autocomplete: "username" %>
+    </div>
+    <%= f.submit "Email me a reset link" %>
+  <% end %>
+<% end %>
+
+<p><%= link_to "Back to sign in", new_session_path %></p>
