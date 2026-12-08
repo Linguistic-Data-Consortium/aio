@@ -43,9 +43,29 @@ Every piece is compared with what aio has now and marked **new**, **changed**
 (both copies shown) or **unchanged**. So after her code moves on, a new run
 points at what's different. What aio has that hers doesn't is listed as well.
 
-## What it doesn't do
+## What it leaves out
 
-It doesn't decide anything. ugain's import script, which this comes from, also
-cut what ugain didn't use, rewrote parts, and wrote its output straight into the
-app. Here those choices are yours: where her code does something aio does
-differently, the suggestion is still her code, and you choose.
+Only the parts of her `app.js` that ugain's import brought across are
+suggested. What the host app handles itself is left out: recording, the mic
+check, the event log, autosave, downloads, the review list, and the start
+screen. The same goes for her markup's download panel and the teacher's reset
+button, and for click handlers whose buttons no page has.
+`act_it_out_suggestions/js/left_out.md` lists all of it, and why. It also
+lists the functions the included code calls that the host provides
+(`logEvent`, `stopRecording`, …) or can leave empty.
+
+The lists live in `selection.js`, taken from ugain's script:
+
+- `PORT`: what's included.
+- `NOT_PORTED`: what's the host's, and why.
+- `PROVIDED` and `STUB`: what the included code calls that it doesn't include.
+- `STALE`: constants left over from earlier designs.
+- `DEAD_TARGETS` and `CUTS`: pieces cut from inside what's included.
+
+If her `app.js` gains something none of the lists mention, `left_out.md` shows
+it under "Not sorted yet" rather than guessing. Add it to `PORT` or
+`NOT_PORTED` and run the script again.
+
+ugain's script also rewrote some of her text for ugain's own setup (kits, S3,
+WAV file names). This one doesn't: apart from the cuts above, what's suggested
+is her code as she wrote it.

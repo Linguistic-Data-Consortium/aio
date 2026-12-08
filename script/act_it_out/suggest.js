@@ -35,6 +35,12 @@
 //   her audio/                     public/act_it_out/<v>/audio/
 //
 // A piece is shared when both versions have it the same, ignoring comments.
+//
+// Only the parts ugain's import brought across are suggested
+// (selection.js): what the host app handles itself, like recording, the
+// event log, autosave and downloads, is left out, and js/left_out.md says
+// what and why. Anything in her app.js the lists don't mention yet, such as
+// something she has added since, is shown there to be sorted.
 
 import { readFileSync, writeFileSync, existsSync, mkdirSync, rmSync, readdirSync, statSync } from 'node:fs';
 import { join, resolve, dirname, relative } from 'node:path';
@@ -43,6 +49,7 @@ import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import postcss from 'postcss';
 import * as acorn from 'acorn';
+import { PORT, DEAD_TARGETS, NOT_PORTED, PROVIDED, STUB, STALE, CUTS } from './selection.js';
 
 const AIO = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const MARKER = '.act-it-out-suggestions';
@@ -117,6 +124,27 @@ function indent(text, prefix = '  ') {
 function git(...a) {
   const r = spawnSync('git', ['-C', SRC, ...a], { encoding: 'utf8' });
   return r.status === 0 ? r.stdout.trim() : null;
+}
+
+// ── cuts ────────────────────────────────────────────────────────────────────
+
+// How many times each of CUTS was made, to report the ones that no longer match.
+const cutsMade = new Map(CUTS.map(c => [c, 0]));
+
+const escapeRe = t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+// The CUTS for one file, made in text; returns the text and the names of the
+// cuts made. `names` limits cuts with an `in` to the item they name.
+function applyCuts(text, file, names = []) {
+  const made = [];
+  for (const c of CUTS.filter(c => c.file === file && (!c.in || names.includes(c.in)))) {
+    const from = c.loose ? new RegExp(c.from.trim().split(/\s+/).map(escapeRe).join('\\s+') + '\\s*') : c.from;
+    if (c.loose ? !from.test(text) : !text.includes(from)) continue;
+    text = text.replace(from, c.to);
+    cutsMade.set(c, cutsMade.get(c) + 1);
+    made.push(c.name);
+  }
+  return { text, made };
 }
 
 // ── html ────────────────────────────────────────────────────────────────────
@@ -359,19 +387,85 @@ function mutated(js, name) {
     .test(js.replace(new RegExp(`\\bconst\\s+${name}\\s*=`), ''));
 }
 
+// [start, end) ranges of js to cut for DEAD_TARGETS: in any block, a
+// `const x = event.target.closest(SEL)` with SEL dead, the `if (x)` after it,
+// and back to the end of the statement before (its comment, the blank line).
+function deadRanges(js, ast) {
+  const ranges = [];
+  const walk = node => {
+    if (!node || typeof node.type !== 'string') return;
+    if (node.type === 'BlockStatement') {
+      node.body.forEach((st, i) => {
+        const d = st.type === 'VariableDeclaration' && st.declarations.length === 1 && st.declarations[0];
+        const call = d && d.init && d.init.type === 'CallExpression' && d.init;
+        const sel = call && call.callee.type === 'MemberExpression' && call.callee.property.name === 'closest' &&
+          call.arguments[0] && call.arguments[0].value;
+        if (!(sel in DEAD_TARGETS)) return;
+        const next = node.body[i + 1];
+        if (!(next && next.type === 'IfStatement' && next.test.type === 'Identifier' && next.test.name === d.id.name)) return;
+        ranges.push({ sel, at: [i ? node.body[i - 1].end : node.start + 1, next.end] });
+      });
+    }
+    for (const v of Object.values(node)) {
+      if (Array.isArray(v)) v.forEach(walk);
+      else if (v && typeof v.type === 'string') walk(v);
+    }
+  };
+  walk(ast);
+  return ranges;
+}
+
+function cutRanges(text, offset, ranges) {
+  const made = [];
+  for (const { sel, at: [a, b] } of [...ranges].sort((x, y) => y.at[0] - x.at[0])) {
+    if (a >= offset && b <= offset + text.length) {
+      text = text.slice(0, a - offset) + text.slice(b - offset);
+      made.push(`the ${sel} click branch (${DEAD_TARGETS[sel]})`);
+    }
+  }
+  return { text, made };
+}
+
+// What becomes of an item of one version: 'include', or left out with a reason.
+function sortItem(it, v, portHits) {
+  const name = it.names[0];
+  if (it.names.some(n => n in STALE)) return { as: 'stale', why: STALE[it.names.find(n => n in STALE)] };
+  const group = NOT_PORTED.find(g => it.names.some(n => g.names.includes(n)) ||
+    (!it.names.length && (g.containing || []).some(c => it.src.includes(c))));
+  const port = PORT.filter(p => !p.only || p.only === v).filter(p =>
+    typeof p === 'string' ? it.names.includes(p)
+    : p.name ? it.names.includes(p.name)
+    : it.names.length ? false
+    : p.statement ? it.src === p.statement
+    : it.src.includes(p.containing));
+  port.forEach(p => portHits.set(p, (portHits.get(p) || 0) + 1));
+  if (port.length) return { as: 'include' };
+  if (it.kind === 'constant' && !group) return { as: 'include' };
+  if (group) return { as: 'left', group };
+  const provided = PROVIDED.find(p => p.names.includes(name));
+  if (provided) return { as: 'provided', why: provided.why };
+  if (name in STUB) return { as: 'stub', why: STUB[name] };
+  return { as: 'unsorted' };
+}
+
 // Her app.js as items: { kind: 'constant' | 'function' | 'state' | 'statement', names, text, code }.
 function jsItems(js, where) {
   let ast;
   try { ast = parse(js); } catch (e) { fail(`${where}: ${e.message}`); }
   const items = [];
+  const dead = deadRanges(js, ast);
   let prev = 0;
   for (const node of ast.body) {
     const start = prev;
     const end = statementEnd(js, node.end);
     prev = end;
     const comment = leadingComment(js, start, node.start);
-    const text = `${comment ? comment + '\n' : ''}${js.slice(node.start, end)}`;
     const names = declaredNames(node);
+    const src = js.slice(node.start, end);
+    const deadCut = cutRanges(src, node.start, dead);
+    const { text: cut, made } = applyCuts(deadCut.text, 'app', names);
+    const text = `${comment ? comment + '\n' : ''}${cut}`;
+    const cuts = [...deadCut.made, ...made];
     let kind;
     if (node.type === 'FunctionDeclaration' || node.type === 'ClassDeclaration') kind = 'function';
     else if (node.type === 'VariableDeclaration') {
@@ -380,7 +474,7 @@ function jsItems(js, where) {
         d[0].init && isData(d[0].init) && hasString(d[0].init) && !mutated(js, d[0].id.name);
       kind = constant ? 'constant' : 'state';
     } else kind = 'statement';
-    items.push({ kind, names, text, code: codeOf(js.slice(node.start, node.end), 'script'), order: node.start });
+    items.push({ kind, names, text, src: js.slice(node.start, node.end), cuts, code: codeOf(cut, 'script'), order: node.start });
   }
   return items;
 }
@@ -486,6 +580,7 @@ function itemSection(it, lang, label) {
   if (it.status === 'changed' && it.current) {
     parts.push(`aio has now${it.current.file ? `, in \`${it.current.file}\`` : ''}:`, fence(it.current.text ?? it.current, lang), 'Hers:');
   }
+  if (it.cuts && it.cuts.length) parts.push(`Cut from hers, as the host's to handle: ${it.cuts.join('; ')}.`);
   parts.push(fence(it.text, lang));
   return parts.join('\n\n');
 }
@@ -518,7 +613,9 @@ const summary = [];
 // html
 for (const v of VERSIONS) {
   const where = join(v.dir, 'index.html');
-  const { html, scripts } = herBody(read(join(SRC, where)), where);
+  const body = herBody(read(join(SRC, where)), where);
+  const { scripts } = body;
+  const { text: html, made: htmlCuts } = applyCuts(body.html, 'html');
   const view = AIO_FILES.view(v.key);
   const current = aioBody(readAio(view));
   const status = current == null ? 'new' : squash(current) === squash(html) ? 'unchanged' : 'changed';
@@ -535,7 +632,8 @@ for (const v of VERSIONS) {
       '',
       `**Left out:** her ${scripts.length} \`<script>\` tag${scripts.length === 1 ? '' : 's'}` +
         (scripts.length ? ` (${scripts.map(s => `\`${squash(s.match(/<script[^>]*>/)[0])}\``).join(', ')})` : '') +
-        `. In aio the code is loaded through importmap and started by the \`act-it-out\` Stimulus controller.`,
+        `. In aio the code is loaded through importmap and started by the \`act-it-out\` Stimulus controller.` +
+        (htmlCuts.length ? ` And, being the host's to handle: ${htmlCuts.join('; ')}.` : ''),
       ...(status === 'changed' ? ['', "aio's own additions to the markup, like the topbar's ← link back to the versions, aren't in hers: keep them if you want them."] : [])
     ]),
     fence(html, 'erb')
@@ -598,7 +696,10 @@ write('css/act_it_out.md', [
 ].join('\n'));
 
 // js
-const perVersion = VERSIONS.map(v => jsItems(read(join(SRC, v.dir, 'app.js')), join(v.dir, 'app.js')));
+const portHits = new Map();
+const allItems = VERSIONS.map(v => jsItems(read(join(SRC, v.dir, 'app.js')), join(v.dir, 'app.js'))
+  .map(it => ({ ...it, sorted: sortItem(it, v.key, portHits) })));
+const perVersion = allItems.map(items => items.filter(it => it.sorted.as === 'include'));
 const { shared, own } = shareJs(perVersion[0], perVersion[1]);
 const aioJsNow = aioJs([AIO_FILES.constants, AIO_FILES.app, ...VERSIONS.map(v => AIO_FILES.version(v.key))]);
 const labelJs = it => it.names.length ? it.names.join(', ') : squash(it.text.split('\n').filter(l => !/^\s*\/\//.test(l)).join(' ')).slice(0, 60);
@@ -699,6 +800,68 @@ write('js/start.md', [
   ])
 ].join('\n'));
 summary.push({ file: 'js/start.md', what: 'variables and on-load code', into: AIO_FILES.app, status: 'see the file' });
+
+// what was left out, and why
+{
+  const label = it => it.names.length ? it.names.join(', ') : squash(codeOf(it.src, 'script')).slice(0, 70);
+  // An item's names (or code) once, with the versions that have it.
+  const gather = as => {
+    const seen = new Map();
+    allItems.forEach((items, i) => items.filter(it => it.sorted.as === as).forEach(it => {
+      const k = label(it);
+      if (!seen.has(k)) seen.set(k, { it, versions: [] });
+      seen.get(k).versions.push(VERSIONS[i].key.toUpperCase());
+    }));
+    return [...seen.values()];
+  };
+  const tag = e => (e.versions.length === 2 ? '' : ` (Version ${e.versions[0]} only)`);
+  const groups = NOT_PORTED.map(g => ({ g, found: gather('left').filter(e => e.it.sorted.group === g) })).filter(x => x.found.length);
+  const provided = gather('provided'), stubs = gather('stub'), stale = gather('stale'), unsorted = gather('unsorted');
+  const missingPort = PORT.filter(p => !portHits.get(p)).map(p => (typeof p === 'string' ? p : p.name || p.statement || p.containing));
+  const cutsMissed = CUTS.filter(c => !cutsMade.get(c));
+  write('js/left_out.md', [
+    header('Left out: what the host handles, and what isn\'t sorted yet', [
+      `From her two \`app.js\`${source}. The suggestions include only the parts ugain's import brought across ` +
+        '(`script/act_it_out/selection.js`). What follows is the rest: nothing here is suggested for copying.'
+    ]),
+    '## The host\'s to handle',
+    '',
+    ...groups.flatMap(({ g, found }) => [`### ${g.label}`, '', g.why, '', found.map(e => `\`${label(e.it)}\`${tag(e)}`).join(', ') + '.', '']),
+    '## The host provides these',
+    '',
+    'The included code calls them. The host writes its own, in place of hers.',
+    '',
+    provided.length ? provided.map(e => `- \`${label(e.it)}\`: ${e.it.sorted.why}${tag(e)}`).join('\n') : 'None in her code now.',
+    '',
+    '## Called, but belonging to parts left out',
+    '',
+    'The included code calls them; an empty function is enough.',
+    '',
+    stubs.length ? stubs.map(e => `- \`${label(e.it)}\`: ${e.it.sorted.why}${tag(e)}`).join('\n') : 'None in her code now.',
+    '',
+    '## Stale constants',
+    '',
+    stale.length ? stale.map(e => `- \`${label(e.it)}\`: ${e.it.sorted.why}${tag(e)}`).join('\n') : 'None in her code now.',
+    '',
+    '## Not sorted yet',
+    '',
+    unsorted.length
+      ? 'Her app.js has these and `selection.js` doesn\'t mention them: most likely added since. Decide whether each is ' +
+        'part of the tool (add it to `PORT`) or the host\'s to handle (add it to `NOT_PORTED`), and run this again.\n\n' +
+        unsorted.map(e => `### ${label(e.it)}${tag(e)}\n\n${fence(e.it.text, 'js')}`).join('\n\n')
+      : 'Nothing: everything in her app.js is in one of the lists.',
+    '',
+    ...(missingPort.length || cutsMissed.length ? [
+      '## In the lists, not in her code',
+      '',
+      'Removed or renamed since the lists were made. Update `selection.js`.',
+      '',
+      ...missingPort.map(n => `- \`PORT\`: \`${n}\``),
+      ...cutsMissed.map(c => `- \`CUTS\`: ${c.name}`)
+    ] : [])
+  ].join('\n'));
+  summary.push({ file: 'js/left_out.md', what: 'what\'s left to the host, and why', into: '', status: `${unsorted.length} not sorted yet` });
+}
 
 // what aio has that hers doesn't
 const herNames = new Set(perVersion.flat().flatMap(it => it.names));
