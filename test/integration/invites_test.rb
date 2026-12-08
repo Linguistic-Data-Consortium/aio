@@ -131,6 +131,17 @@ class InvitesTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
+  test "accepting with the name left blank works" do
+    post invites_path, params: { emails: "new@example.com" }
+    user = User.find_by!(email_address: "new@example.com")
+    delete session_path
+    follow_invitation(user)
+    patch accept_invite_path, params: { name: "", password: PASSWORD, password_confirmation: PASSWORD }
+    assert_redirected_to root_path
+    assert user.reload.activated?
+    assert_nil user.name
+  end
+
   test "a bad password keeps the form, and a blank one is refused" do
     post invites_path, params: { emails: "new@example.com" }
     user = User.find_by!(email_address: "new@example.com")

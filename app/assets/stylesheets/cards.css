@@ -132,3 +132,16 @@
 .card.green { --accent: #10b981; --accent-light: #d1fae5; --accent-text: #059669; }
 .card.blue { --accent: #3b82f6; --accent-light: #dbeafe; --accent-text: #2563eb; }
 .card p.note { margin-top: .75rem; font-size: .875rem; color: #6b7280; }
+
+/* A second, quieter button beside .button. */
+.button.secondary { color: #4f46e5; background: white; box-shadow: inset 0 0 0 1px #c7d2fe; }
+.button.secondary:hover { background: #eef2ff; }
+a.button { box-sizing: border-box; text-align: center; text-decoration: none; }
+.panel .buttons { display: grid; gap: .75rem; }
+.panel form.button_to { margin: 0; }
+
+/* Smaller text under a field, and a form's list of errors. */
+.field .hint { margin: .375rem 0 0; font-size: .8rem; line-height: 1.4; color: #6b7280; }
+.panel .errors { margin: 0 0 1.25rem; padding: .75rem 1rem .75rem 2rem; border-radius: .5rem; background: #fef2f2; color: #991b1b; font-size: .9rem; }
+.panel p { line-height: 1.5; color: #374151; }
+.panel p.centered { text-align: center; }

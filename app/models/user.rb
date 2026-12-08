@@ -6,6 +6,9 @@ class User < ApplicationRecord
   belongs_to :invite_sent_by, class_name: "User", optional: true
 
   normalizes :email_address, with: ->(e) { e.strip.downcase }
+  # The name is optional, and a form left blank sends "", not nil: blank is no
+  # name, or the format check below would reject it.
+  normalizes :name, with: ->(n) { n.strip.presence }
 
   # A reset link an admin makes for someone locked out
   # (PasswordRecoveriesController). Void once used (the password salt changes),

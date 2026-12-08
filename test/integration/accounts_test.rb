@@ -82,6 +82,15 @@ class AccountsTest < ActionDispatch::IntegrationTest
 
   # Both routes reach users#create. Asserted because a throttle or a guard put
   # on only one of them would be bypassable through the other.
+  # Browsers send an empty field as "", and the name is optional.
+  test "signing up with the name left blank works, and stores no name" do
+    post signup_path, params: { user: {
+      name: "  ", email_address: "blank-name@example.com", password: PASSWORD, password_confirmation: PASSWORD
+    } }
+    user = User.find_by!(email_address: "blank-name@example.com")
+    assert_nil user.name
+  end
+
   test "both /signup and /users create an account" do
     %w[ /signup /users ].each do |path|
       assert_difference -> { User.count }, 1, "#{path} did not create a user" do

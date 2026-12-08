@@ -1,12 +1,21 @@
-<h1>Account created — awaiting activation</h1>
-
-<p>
-  Thanks for signing up<% if @email %> (<strong><%= @email %></strong>)<% end %>.
-  This instance isn't configured to send email, so an administrator has to
-  activate your account manually before you can sign in.
-</p>
-<p>
-  Reach out to your administrator with the email address above; they'll flip
-  your account to active. You'll then be able to sign in normally.
-</p>
-<p><%= link_to "Back to home", root_path %></p>
+<% content_for :title, "Awaiting activation" %>
+<div class="card-page">
+  <div class="card-page-inner">
+    <div class="panel">
+      <h1>Account created</h1>
+      <p class="subtitle">Waiting for activation</p>
+      <p>
+        Thanks for signing up<% if @email %> as <strong><%= @email %></strong><% end %>.
+        This instance isn't configured to send email, so an administrator has to activate
+        your account before you can sign in.
+      </p>
+      <p>
+        Let your administrator know the email address above. Once they've
+        activated it, you can sign in as usual.
+      </p>
+      <div class="links">
+        <p><%= link_to "Back to home", root_path %></p>
+      </div>
+    </div>
+  </div>
+</div>
