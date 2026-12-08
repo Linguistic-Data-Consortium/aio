@@ -81,8 +81,7 @@ class AccountsTest < ActionDispatch::IntegrationTest
   end
 
   # Both routes reach users#create. Asserted because a throttle or a guard put
-  # on only one of them would be bypassable through the other —
-  # app_comparison/drift.md section 0z.
+  # on only one of them would be bypassable through the other.
   test "both /signup and /users create an account" do
     %w[ /signup /users ].each do |path|
       assert_difference -> { User.count }, 1, "#{path} did not create a user" do
@@ -163,9 +162,10 @@ class AccountsTest < ActionDispatch::IntegrationTest
 
   # ── password reset ──────────────────────────────────────────────────────
 
-  # The fixed shape. The version in sonore_etude, cloudrecorder and ugain sets
-  # the submitted password and deactivates the account, so anyone who knows an
-  # address can lock its owner out. This one refuses and says so.
+  # A reset request with no mail configured must change nothing. An earlier
+  # shape of this action set the password submitted on the form and deactivated
+  # the account, so anyone who knew an address could lock its owner out. This
+  # one refuses and says so.
   test "with no mail, a reset request changes nothing" do
     u = make_user(activated: true)
     before = u.password_digest

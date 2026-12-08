@@ -2,9 +2,10 @@
 <%= render "layouts/flash" %>
 
 <%#
-  Plain markup, not sonore_etude's: that app has Tailwind and this one has no
-  CSS framework at all, so its classes would carry none of the styling and
-  only noise. Same two branches, same controller constant.
+  Plain markup: this app has no CSS framework, so utility classes would carry
+  no styling and only noise. Two branches, matching the controller's own
+  mail_enabled check, and the notice comes from its constant so the two cannot
+  drift apart.
 %>
 <% if !Rails.application.config.x.mail_enabled %>
   <p class="notice"><%= PasswordsController::MAILLESS_NOTICE %></p>

@@ -9,15 +9,15 @@ Rails.application.routes.draw do
   # get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
   # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
 
-  # Authentication (Rails 8 session-based auth), taken from pennsound.
+  # Authentication: Rails 8 session-based, with activation.
   resource :session
   resources :passwords, param: :token
   resources :account_activations, only: %i[ edit ]
 
-  # Sign-up. Both paths reach users#create — /signup is what the form posts to
-  # and what the sibling apps' throttles name, and `resources :users` supplies
-  # the rest. Anything rate-limiting signup has to cover **both**, which is a
-  # trap recorded in app_comparison/drift.md section 0z.
+  # Sign-up. **Two paths reach users#create**: /signup, which is what the form
+  # posts to, and POST /users from `resources :users`. Anything added to
+  # rate-limit or throttle signup has to cover both, or it is bypassable by
+  # posting to the other one.
   get  "/signup", to: "users#new"
   post "/signup", to: "users#create"
   resources :users, only: %i[ new create ] do

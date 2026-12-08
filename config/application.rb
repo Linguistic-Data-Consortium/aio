@@ -19,10 +19,10 @@ module Aio
     # Outbound email is opt-in. When off (the default), the account-activation
     # and password-reset flows fall back to their mailless variants.
     #
-    # Set MAIL_ENABLED: true under env.clear in config/deploy.yml when this app
-    # gets SMTP credentials — and set it in the *same* change, because an
-    # instance with mail working and this flag unset tells users it sends no
-    # email while sending it. app_comparison/drift.md section 0at.
+    # Set MAIL_ENABLED: true under env.clear in your deploy config when this
+    # app gets SMTP credentials, and set it in the *same* change. An instance
+    # with working SMTP and this flag unset will tell people it sends no email
+    # while sending it, because only the password reset consults the flag.
     config.x.mail_enabled = ENV["MAIL_ENABLED"] == "true"
 
     # Configuration for the application, engines, and railties goes here.

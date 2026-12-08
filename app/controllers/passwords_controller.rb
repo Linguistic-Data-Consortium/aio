@@ -3,9 +3,9 @@ class PasswordsController < ApplicationController
   before_action :set_user_by_token, only: %i[ edit ]
   before_action :set_user_from_session, only: %i[ reset ]
 
-  # Taken from wta's, with the remedy reworded: that app offers access links
-  # and an Account tab, neither of which exists here, so pointing at them would
-  # send someone after something that isn't there.
+  # The remedy has to be something this app actually offers: there are no
+  # one-time access links here, so the only way back in is an administrator
+  # setting a password by hand.
   MAILLESS_NOTICE = "This instance doesn't send email, so passwords can't be reset here. " \
     "Ask an administrator to set you a new one."
 
@@ -17,12 +17,13 @@ class PasswordsController < ApplicationController
     # prove the requester owns the address, so this changes nothing and says so:
     # recovery is an administrator setting a password by hand.
     #
-    # This is the *fixed* shape, which arrived with pennsound's copy. The
-    # earlier one set the submitted password and deactivated the account, so
-    # anyone who knew an address could lock its owner out and choose the
-    # password an admin would later reactivate — no token, no proof of
-    # ownership. It was closed in every registered app on 2026-11-12;
-    # app_comparison/drift.md section 2 has the record.
+    # Refusing is the point, and the shape it replaced is worth recording so
+    # nobody reintroduces it: an earlier version set the password submitted on
+    # this form and deactivated the account. That let anyone who knew an email
+    # address lock its owner out and choose the password an administrator would
+    # later reactivate — no token, and no proof the requester owned the
+    # address. If mail is ever wanted here, turn it on; do not add a branch
+    # that writes a password without a token.
     return redirect_to(new_session_path, notice: MAILLESS_NOTICE) if !Rails.application.config.x.mail_enabled
 
     if user = User.find_by(email_address: params[:email_address])
