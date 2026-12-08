@@ -1,17 +1,27 @@
-<h1>Sign in</h1>
-<%= render "layouts/flash" %>
+<% content_for :title, "Sign in" %>
+<div class="card-page">
+  <div class="card-page-inner">
+    <div class="panel">
+      <h1>Sign in</h1>
+      <p class="subtitle">Welcome back</p>
+      <%= render "layouts/flash" %>
 
-<%= form_with url: session_path do |f| %>
-  <div>
-    <%= f.label :email_address, "Email address" %>
-    <%= f.email_field :email_address, required: true, autofocus: true, autocomplete: "username" %>
-  </div>
-  <div>
-    <%= f.label :password %>
-    <%= f.password_field :password, required: true, autocomplete: "current-password" %>
-  </div>
-  <%= f.submit "Sign in" %>
-<% end %>
+      <%= form_with url: session_path do |f| %>
+        <div class="field">
+          <%= f.label :email_address, "Email address" %>
+          <%= f.email_field :email_address, required: true, autofocus: true, autocomplete: "username" %>
+        </div>
+        <div class="field">
+          <%= f.label :password %>
+          <%= f.password_field :password, required: true, autocomplete: "current-password" %>
+        </div>
+        <%= f.submit "Sign in", class: "button" %>
+      <% end %>
 
-<p><%= link_to "Sign up", signup_path %></p>
-<p>Forgotten your password? Ask an administrator for a reset link.</p>
+      <div class="links">
+        <p>No account? <%= link_to "Sign up", signup_path %></p>
+        <p>Forgotten your password? Ask an administrator for a reset link.</p>
+      </div>
+    </div>
+  </div>
+</div>

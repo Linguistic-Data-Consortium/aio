@@ -1,12 +1,43 @@
 <% content_for :title, "Dashboard" %>
-<h1>Dashboard</h1>
-<%= render "layouts/flash" %>
+<div class="card-page">
+  <div class="card-page-inner">
+    <header>
+      <%= link_to "← Back", root_path, class: "back" %>
+      <h1>Dashboard</h1>
+      <p>Accounts, invitations and groups</p>
+    </header>
+    <%= render "layouts/flash" %>
 
-<ul>
-  <li><%= link_to "Users", users_path %>: every account, and password-reset links</li>
-  <li><%= link_to "Accounts awaiting activation", unactivated_users_path %></li>
-  <li><%= link_to "Invitations", invites_path %></li>
-  <li><%= link_to "Groups", groups_path %>: members of <%= User::ACT_IT_OUT_GROUP %> may use Act it Out</li>
-</ul>
+    <div class="cards">
+      <%= link_to users_path, class: "card blue" do %>
+        <div class="badge count"><%= @users %></div>
+        <h2>Users</h2>
+        <p>Every account, and password-reset links</p>
+      <% end %>
 
-<p><%= link_to "Home", root_path %></p>
+      <%= link_to unactivated_users_path, class: "card" do %>
+        <div class="badge count"><%= @waiting %></div>
+        <h2>Awaiting activation</h2>
+        <p>People who signed up, waiting for you</p>
+      <% end %>
+
+      <%= link_to invites_path, class: "card green" do %>
+        <div class="badge count"><%= @pending_invites %></div>
+        <h2>Invitations</h2>
+        <p>Invite people; <%= pluralize(@pending_invites, "invitation") %> pending</p>
+      <% end %>
+
+      <%= link_to groups_path, class: "card purple" do %>
+        <div class="badge count"><%= @groups %></div>
+        <h2>Groups</h2>
+        <p>Who is in which group</p>
+        <p class="note">
+          Members of <%= User::ACT_IT_OUT_GROUP %> may use Act it Out<%=
+            @act_it_out_group ? " (#{pluralize(@act_it_out_group.users.count, 'member')})" : ", but the group doesn't exist yet" %>.
+        </p>
+      <% end %>
+    </div>
+
+    <%= render "signed_in_footer" %>
+  </div>
+</div>

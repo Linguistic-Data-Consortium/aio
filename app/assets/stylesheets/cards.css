@@ -72,3 +72,63 @@
 
 .card-page .splash { text-align: center; }
 .card-page .splash .badge { width: 6rem; height: 6rem; font-size: 2.5rem; margin-bottom: 1.5rem; }
+
+/* A panel: one white box on a card page, for a form (sign in). */
+.panel {
+  max-width: 26rem;
+  margin: 0 auto;
+  padding: 2.5rem 2rem 2rem;
+  background: white;
+  border-radius: .75rem;
+  box-shadow: 0 10px 15px -3px rgb(0 0 0 / .1), 0 4px 6px -4px rgb(0 0 0 / .1);
+}
+.panel h1 { font-size: 1.875rem; text-align: center; }
+.panel .subtitle { text-align: center; color: #4b5563; margin: 0 0 1.75rem; }
+
+.field { margin-bottom: 1.25rem; }
+.field label { display: block; font-size: .875rem; font-weight: 500; color: #374151; margin-bottom: .375rem; }
+.field input {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: .625rem .75rem;
+  font: inherit;
+  color: #111827;
+  border: 1px solid #d1d5db;
+  border-radius: .5rem;
+  transition: border-color .15s, box-shadow .15s;
+}
+.field input:focus { outline: none; border-color: #6366f1; box-shadow: 0 0 0 3px rgb(99 102 241 / .25); }
+
+.button {
+  display: block;
+  width: 100%;
+  padding: .7rem 1rem;
+  font: inherit;
+  font-weight: 600;
+  color: white;
+  background: #4f46e5;
+  border: 0;
+  border-radius: .5rem;
+  cursor: pointer;
+  transition: background .15s;
+}
+.button:hover { background: #4338ca; }
+.button:focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }
+
+.panel .links { margin: 1.5rem 0 0; text-align: center; font-size: .875rem; color: #6b7280; }
+.panel .links p { margin: .5rem 0 0; }
+.panel .links a, .card-page a.link { color: #4f46e5; font-weight: 500; text-decoration: none; }
+.panel .links a:hover, .card-page a.link:hover { text-decoration: underline; }
+
+/* The flash partial's messages, on a card page. */
+.card-page .flash { margin: 0 0 1.25rem; padding: .75rem 1rem; border-radius: .5rem; font-size: .9rem; }
+.card-page .flash.alert { background: #fef2f2; color: #991b1b; }
+.card-page .flash.notice, .card-page .flash.info { background: #f0fdf4; color: #166534; }
+.card-page-inner > .flash { max-width: 46rem; margin-left: auto; margin-right: auto; text-align: center; }
+
+/* Dashboard tiles: the badge holds a number. */
+.card .badge.count { font-size: 1.25rem; }
+.card.green { --accent: #10b981; --accent-light: #d1fae5; --accent-text: #059669; }
+.card.blue { --accent: #3b82f6; --accent-light: #dbeafe; --accent-text: #2563eb; }
+.card p.note { margin-top: .75rem; font-size: .875rem; color: #6b7280; }
