@@ -54,13 +54,16 @@ class UsersController < ApplicationController
   # sibling apps answer this to a Svelte dashboard, and this app has no JS
   # build at all, so the list and its buttons are server-rendered.
   def unactivated
-    @users = User.where(activated: false).order(:created_at)
+    # Invited accounts wait on their owner, not on an admin, and activating
+    # one here would leave it with a password nobody knows: they're on the
+    # invitations page instead.
+    @users = User.where(activated: false, invite_sent_at: nil).order(:created_at)
   end
 
   # Flip the activated flag on one account. Admin only, and POST rather than
   # GET because it changes something.
   def activate
-    user = User.find(params[:id])
+    user = User.where(invite_sent_at: nil).find(params[:id])
     user.activate
     redirect_to unactivated_users_path, notice: "#{user.email_address} is now active."
   end
@@ -68,10 +71,5 @@ class UsersController < ApplicationController
   private
     def user_params
       params.expect(user: [ :name, :email_address, :password, :password_confirmation ])
-    end
-
-    def admin_only
-      return if authenticated? && Current.user&.admin?
-      redirect_to root_path, alert: "Not authorised."
     end
 end

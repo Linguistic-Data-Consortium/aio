@@ -10,7 +10,24 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_12_090001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_08_120001) do
+  create_table "group_users", force: :cascade do |t|
+    t.integer "group_id", null: false
+    t.integer "user_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["group_id", "user_id"], name: "index_group_users_on_group_id_and_user_id", unique: true
+    t.index ["group_id"], name: "index_group_users_on_group_id"
+    t.index ["user_id"], name: "index_group_users_on_user_id"
+  end
+
+  create_table "groups", force: :cascade do |t|
+    t.string "name", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["name"], name: "index_groups_on_name", unique: true
+  end
+
   create_table "sessions", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "ip_address"
@@ -31,8 +48,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_12_090001) do
     t.datetime "confirmed_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "invite_sent_at"
+    t.integer "invite_sent_by_id"
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
+    t.index ["invite_sent_by_id"], name: "index_users_on_invite_sent_by_id"
   end
 
+  add_foreign_key "group_users", "groups"
+  add_foreign_key "group_users", "users"
   add_foreign_key "sessions", "users"
+  add_foreign_key "users", "users", column: "invite_sent_by_id", on_delete: :nullify
 end

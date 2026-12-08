@@ -1,0 +1,7 @@
+<% content_for :title, "Invitation not valid" %>
+<h1>This invitation isn't valid</h1>
+<p>
+  It may have expired, been sent again (only the newest link works), or already been used.
+  If you've already set up your account, <%= link_to "sign in", new_session_path %>.
+  Otherwise, ask whoever invited you to send it again.
+</p>

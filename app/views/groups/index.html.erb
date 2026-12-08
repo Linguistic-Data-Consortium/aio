@@ -1,0 +1,28 @@
+<% content_for :title, "Groups" %>
+<h1>Groups</h1>
+<%= render "layouts/flash" %>
+
+<% if @groups.empty? %>
+  <p>There are no groups yet.</p>
+<% else %>
+  <table>
+    <thead><tr><th>Name</th><th>Members</th></tr></thead>
+    <tbody>
+      <% @groups.each do |g| %>
+        <tr>
+          <td><%= link_to g.name, group_path(g) %></td>
+          <td><%= g.members_count %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>
+
+<h2>New group</h2>
+<%= form_with model: @group do |f| %>
+  <%= f.label :name %>
+  <%= f.text_field :name, required: true, maxlength: 50 %>
+  <%= f.submit "Create group" %>
+<% end %>
+
+<p><%= link_to "Invitations", invites_path %> &middot; <%= link_to "Home", root_path %></p>

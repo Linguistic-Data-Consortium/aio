@@ -1,0 +1,7 @@
+Hello,
+
+<%= @user.invite_sent_by&.display_name || "An administrator" %> has invited you to set up an account. Follow this link to choose your password:
+
+<%= accept_invite_url(anchor: @user.generate_token_for(:invite)) %>
+
+The link works for <%= User::INVITE_LIFETIME.inspect %>. If you weren't expecting this, you can ignore it.

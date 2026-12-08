@@ -25,6 +25,11 @@
     <dt>Role</dt>
     <dd>Administrator</dd>
   <% end %>
+
+  <% if @user.groups.any? %>
+    <dt>Groups</dt>
+    <dd><%= @user.groups.sorted.map(&:name).join(", ") %></dd>
+  <% end %>
 </dl>
 
 <p>
@@ -32,7 +37,11 @@
 </p>
 
 <% if @user.admin? %>
-  <p><%= link_to "Accounts awaiting activation", unactivated_users_path %></p>
+  <p>
+    <%= link_to "Accounts awaiting activation", unactivated_users_path %> &middot;
+    <%= link_to "Invitations", invites_path %> &middot;
+    <%= link_to "Groups", groups_path %>
+  </p>
 <% end %>
 
 <p>

@@ -1,6 +1,9 @@
 class User < ApplicationRecord
   has_secure_password
   has_many :sessions, dependent: :destroy
+  has_many :group_users, dependent: :destroy
+  has_many :groups, through: :group_users
+  belongs_to :invite_sent_by, class_name: "User", optional: true
 
   normalizes :email_address, with: ->(e) { e.strip.downcase }
 
@@ -8,6 +11,15 @@ class User < ApplicationRecord
   # once the password changes because it's derived from the password salt.
   generates_token_for :password_reset, expires_in: 15.minutes do
     password_salt&.last(10)
+  end
+
+  # The link in an invitation (InvitesController). Signed rather than stored,
+  # and void once the account is activated or the invitation is sent again,
+  # since both are part of what the token is derived from. Microseconds, so
+  # that sending again voids the old link even within the same second.
+  INVITE_LIFETIME = 7.days
+  generates_token_for :invite, expires_in: INVITE_LIFETIME do
+    [ activated?, invite_sent_at&.iso8601(6) ]
   end
 
   attr_accessor :remember_token, :activation_token, :reset_token
@@ -27,6 +39,7 @@ class User < ApplicationRecord
 
   scope :all_activated, -> { where(activated: true) }
   scope :sorted, -> { order("name ASC") }
+  scope :invited, -> { where.not(invite_sent_at: nil) }
 
   def self.digest(string)
     cost = ActiveModel::SecurePassword.min_cost ? BCrypt::Engine::MIN_COST : BCrypt::Engine.cost
@@ -67,6 +80,35 @@ class User < ApplicationRecord
     create_activation_digest
     save
     send_activation_email
+  end
+
+  # A new account for someone an admin is inviting. It can't be signed in to:
+  # it isn't activated, and its password is random and never shown. Accepting
+  # the invitation sets a real one and activates it.
+  def self.create_invited!(email_address, sent_by:)
+    create!(email_address: email_address, password: SecureRandom.base58(32)).tap { |u| u.stamp_invite!(sent_by) }
+  end
+
+  # Sending (or sending again) an invitation. Changing invite_sent_at is what
+  # voids any earlier link.
+  def stamp_invite!(sent_by)
+    update_columns(invite_sent_at: Time.current, invite_sent_by_id: sent_by.id)
+  end
+
+  def invite_pending?
+    invite_sent_at.present? && !activated?
+  end
+
+  def invite_expired?
+    invite_pending? && invite_sent_at < INVITE_LIFETIME.ago
+  end
+
+  def send_invitation_email
+    UserMailer.invite(self).deliver_now
+  end
+
+  def display_name
+    name.presence || email_address
   end
 
   def account_type

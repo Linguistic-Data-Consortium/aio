@@ -1,0 +1,28 @@
+<%#
+  For links of the form <path>#<token> (invitations, password resets). The
+  fragment never reaches the server, so this script reads it, takes it out of
+  the address bar and the history, and posts it to `url`.
+  Locals: url, waiting ("Opening your invitation…"), missing (what to say
+  when there's no token).
+%>
+<%= form_with url: url, id: "fragment-claim", data: { turbo: false } do %>
+  <%= hidden_field_tag :token, "", id: "fragment-claim-token" %>
+<% end %>
+
+<p id="fragment-claim-waiting"><%= waiting %></p>
+<p id="fragment-claim-missing" hidden><%= missing %></p>
+<noscript><p>This page needs JavaScript turned on.</p></noscript>
+
+<%= javascript_tag nonce: true do %>
+  (function () {
+    var token = window.location.hash.replace(/^#/, "");
+    if (window.location.hash) history.replaceState(null, "", window.location.pathname);
+    if (!token) {
+      document.getElementById("fragment-claim-waiting").hidden = true;
+      document.getElementById("fragment-claim-missing").hidden = false;
+      return;
+    }
+    document.getElementById("fragment-claim-token").value = token;
+    document.getElementById("fragment-claim").submit();
+  })();
+<% end %>

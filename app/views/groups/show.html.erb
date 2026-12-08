@@ -1,0 +1,44 @@
+<% content_for :title, @group.name %>
+<h1><%= @group.name %></h1>
+<%= render "layouts/flash" %>
+
+<h2>Members</h2>
+<% if @members.empty? %>
+  <p>Nobody is in this group.</p>
+<% else %>
+  <table>
+    <thead><tr><th>Name</th><th>Email address</th><th></th></tr></thead>
+    <tbody>
+      <% @members.each do |m| %>
+        <tr>
+          <td><%= m.user.name %></td>
+          <td><%= m.user.email_address %></td>
+          <td><%= button_to "Remove", group_member_path(@group, m), method: :delete %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>
+
+<% candidates = @group.users_not_in %>
+<% if candidates.any? %>
+  <%= form_with url: group_members_path(@group) do |f| %>
+    <%= f.label :user_id, "Add" %>
+    <%= f.select :user_id, candidates.map { |u| [ u.name.present? ? "#{u.name} (#{u.email_address})" : u.email_address, u.id ] },
+                 { include_blank: "Choose someone" }, required: true %>
+    <%= f.submit "Add to group" %>
+  <% end %>
+<% end %>
+
+<h2>Rename</h2>
+<%= form_with model: @group do |f| %>
+  <%= f.text_field :name, required: true, maxlength: 50 %>
+  <%= f.submit "Rename" %>
+<% end %>
+
+<h2>Delete</h2>
+<p>Deleting the group removes everyone from it. Their accounts are unaffected.</p>
+<%= button_to "Delete #{@group.name}", group_path(@group), method: :delete,
+              form: { data: { turbo_confirm: "Delete the group #{@group.name}?" } } %>
+
+<p><%= link_to "All groups", groups_path %> &middot; <%= link_to "Home", root_path %></p>

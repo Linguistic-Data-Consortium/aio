@@ -1,0 +1,5 @@
+<% content_for :title, "Your invitation" %>
+<h1>Your invitation</h1>
+<%= render "shared/fragment_claim", url: claim_invite_path,
+           waiting: "Opening your invitation…",
+           missing: "This page needs the full link from your invitation." %>

@@ -29,6 +29,22 @@ Rails.application.routes.draw do
     end
   end
 
+  # Admins: groups, and who is in them.
+  resources :groups, only: %i[ index show create update destroy ] do
+    resources :members, controller: "group_users", only: %i[ create destroy ]
+  end
+
+  # Invitations. Admins send them from /invites; the invited person follows
+  # /invites/accept#<token> (see InvitesController for why the fragment).
+  get   "/invites/accept", to: "invites#accept", as: :accept_invite
+  post  "/invites/accept", to: "invites#claim", as: :claim_invite
+  patch "/invites/accept", to: "invites#complete"
+  resources :invites, only: %i[ index create destroy ] do
+    member do
+      post :resend
+    end
+  end
+
   # The signed-in user's own account. One plain page; this app has no
   # annotation dashboard and no tables to put it in.
   get "/account", to: "users#show", as: :account
