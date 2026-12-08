@@ -39,7 +39,6 @@
 <% if @user.admin? %>
   <p>
     <%= link_to "Users", users_path %> &middot;
-    <%= link_to "Accounts awaiting activation", unactivated_users_path %> &middot;
     <%= link_to "Invitations", invites_path %> &middot;
     <%= link_to "Groups", groups_path %>
   </p>

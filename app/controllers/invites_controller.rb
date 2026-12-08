@@ -97,7 +97,10 @@ class InvitesController < ApplicationController
         elsif user.activated?
           "#{address} already has an account."
         else
-          "#{address} signed up already: activate them from Accounts awaiting activation."
+          # Made before accounts were by invitation, and never activated: the
+          # invitation is how they get in now.
+          user.stamp_invite!(Current.user)
+          deliver(user, "invited")
         end
 
       added = groups.reject { |g| g.member?(user) }.each { |g| g.users << user }

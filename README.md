@@ -60,12 +60,11 @@ The app is built to run with no outbound email, and that is the default:
 `MAIL_ENABLED` is off unless set to `true` in the environment. Nothing needs
 mail to work.
 
-- **Invitations.** An admin invites people from **Invitations**. Each pending
-  invitation's link is on that page, to copy and pass on. It lasts a week, and
-  it can be sent again or withdrawn. The person follows it, chooses a password,
-  and is signed in, already in any groups the admin ticked.
-- **Signing up.** Someone who signs up waits until an admin activates them from
-  **Accounts awaiting activation**.
+- **Invitations, the only way in.** There is no sign-up. An admin invites
+  people from **Invitations**. Each pending invitation's link is on that page,
+  to copy and pass on. It lasts a week, and it can be sent again or withdrawn.
+  The person follows it, chooses a password, and is signed in, already in any
+  groups the admin ticked.
 - **Changing a password.** A signed-in user does this from their account page,
   with their current password. Their other sessions are signed out.
 - **A forgotten password.** An admin makes a reset link from **Users** and
@@ -75,8 +74,20 @@ Links are of the form `/invites/accept#<token>` and `/recover#<token>`. A
 browser never sends the part after `#`, so tokens stay out of the server's
 logs. The page posts it once it has loaded.
 
-If you do set `MAIL_ENABLED`, sign-up sends an activation link and invitations
-are also emailed. There is no emailed password reset either way.
+If you do set `MAIL_ENABLED`, invitations are also emailed. There is no
+emailed password reset either way.
+
+### The first admin
+
+With no sign-up, a new instance's first admin is made from the console, on the
+server (`bin/kamal console` for a Kamal deploy, or `bin/rails console`
+locally). `getpass` asks for the password without showing it:
+
+```ruby
+User.create!(email_address: "you@example.com", password: IO.console.getpass("Password: "), admin: true).activate
+```
+
+Everyone after that is invited.
 
 ## Roles
 

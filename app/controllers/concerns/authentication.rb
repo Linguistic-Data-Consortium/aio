@@ -21,18 +21,6 @@ module Authentication
       resume_session || request_authentication
     end
 
-    # The inverse of require_authentication: for actions meant only for
-    # anonymous visitors (enrolling, signing up), blocks an already-signed-in
-    # user rather than letting them create a second account on top of theirs.
-    def require_no_authentication
-      return unless authenticated?
-
-      respond_to do |format|
-        format.json { render json: { errors: [ "You're already signed in." ] }, status: :forbidden }
-        format.html { redirect_to root_path, alert: "You're already signed in." }
-      end
-    end
-
     def resume_session
       Current.session ||= find_session_by_cookie
     end

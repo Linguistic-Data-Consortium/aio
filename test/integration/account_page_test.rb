@@ -71,17 +71,17 @@ class AccountPageTest < ActionDispatch::IntegrationTest
     assert_match(/Administrator/, response.body)
   end
 
-  # An admin's route to the activation list runs through here as well as the
-  # home page, since this is where an admin lands when checking their account.
-  test "an admin is offered the activation list and a non-admin is not" do
+  # An admin's pages are linked from here as well as the dashboard, since this
+  # is where an admin lands when checking their account.
+  test "an admin is offered the admin pages and a non-admin is not" do
     sign_in make_user(admin: true)
     get account_path
-    assert_match unactivated_users_path, response.body
+    assert_match invites_path, response.body
 
     delete session_path
     sign_in make_user(admin: false)
     get account_path
-    assert_no_match unactivated_users_path, response.body
+    assert_no_match invites_path, response.body
   end
 
   test "the home page links to it when signed in, and not when signed out" do

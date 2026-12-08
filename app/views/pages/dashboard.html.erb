@@ -4,7 +4,7 @@
     <header>
       <%= link_to "← Back", root_path, class: "back" %>
       <h1>Dashboard</h1>
-      <p>Accounts, invitations and groups</p>
+      <p>Users, invitations and groups</p>
     </header>
     <%= render "layouts/flash" %>
 
@@ -13,12 +13,6 @@
         <div class="badge count"><%= @users %></div>
         <h2>Users</h2>
         <p>Every account, and password-reset links</p>
-      <% end %>
-
-      <%= link_to unactivated_users_path, class: "card" do %>
-        <div class="badge count"><%= @waiting %></div>
-        <h2>Awaiting activation</h2>
-        <p>People who signed up, waiting for you</p>
       <% end %>
 
       <%= link_to invites_path, class: "card green" do %>

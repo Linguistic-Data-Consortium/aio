@@ -9,7 +9,8 @@ Rails.application.routes.draw do
   # get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
   # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
 
-  # Authentication: Rails 8 session-based, with activation.
+  # Authentication: Rails 8 session-based. There is no sign-up: accounts are
+  # by invitation only (InvitesController, below).
   resource :session
 
   # Passwords. There is no email, so no emailed reset: a signed-in user changes
@@ -20,23 +21,10 @@ Rails.application.routes.draw do
   get   "/recover", to: "password_recoveries#show", as: :recover_password
   post  "/recover", to: "password_recoveries#claim", as: :claim_recovery
   patch "/recover", to: "password_recoveries#update"
-  resources :account_activations, only: %i[ edit ]
 
-  # Sign-up. **Two paths reach users#create**: /signup, which is what the form
-  # posts to, and POST /users from `resources :users`. Anything added to
-  # rate-limit or throttle signup has to cover both, or it is bypassable by
-  # posting to the other one.
-  get  "/signup", to: "users#new"
-  post "/signup", to: "users#create"
-  resources :users, only: %i[ index new create ] do
-    # An admin's reset link for someone locked out (no email here).
+  # Admins: every account. And an admin's reset link for someone locked out.
+  resources :users, only: %i[ index ] do
     resource :recovery_link, controller: "password_recoveries", only: %i[ create destroy ]
-    collection do
-      get  :unactivated
-    end
-    member do
-      post :activate
-    end
   end
 
   # Admins: groups, and who is in them.
@@ -44,8 +32,9 @@ Rails.application.routes.draw do
     resources :members, controller: "group_users", only: %i[ create destroy ]
   end
 
-  # Invitations. Admins send them from /invites; the invited person follows
-  # /invites/accept#<token> (see InvitesController for why the fragment).
+  # Invitations, the only way to get an account. Admins send them from
+  # /invites; the invited person follows /invites/accept#<token> (see
+  # InvitesController for why the fragment).
   get   "/invites/accept", to: "invites#accept", as: :accept_invite
   post  "/invites/accept", to: "invites#claim", as: :claim_invite
   patch "/invites/accept", to: "invites#complete"
@@ -58,10 +47,6 @@ Rails.application.routes.draw do
   # The signed-in user's own account. One plain page; this app has no
   # annotation dashboard and no tables to put it in.
   get "/account", to: "users#show", as: :account
-
-  # Where signup lands when the instance sends no mail: an admin has to
-  # activate the account by hand, and this page says so.
-  get "/awaiting_activation", to: "pages#awaiting_activation", as: :awaiting_activation
 
   # Act it Out's container pages (ActItOutController): the choice of version,
   # and each version's page.

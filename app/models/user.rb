@@ -28,8 +28,6 @@ class User < ApplicationRecord
     [ activated?, invite_sent_at&.iso8601(6) ]
   end
 
-  attr_accessor :remember_token, :activation_token
-  before_create :create_activation_digest
 
   VALID_USERNAME_REGEX = /\A[-a-zA-Z0-9_.]+\Z/
   validates :name, length: { maximum: 30 }, format: { with: VALID_USERNAME_REGEX },
@@ -46,24 +44,6 @@ class User < ApplicationRecord
   scope :all_activated, -> { where(activated: true) }
   scope :sorted, -> { order("name ASC") }
   scope :invited, -> { where.not(invite_sent_at: nil) }
-
-  def self.digest(string)
-    cost = ActiveModel::SecurePassword.min_cost ? BCrypt::Engine::MIN_COST : BCrypt::Engine.cost
-    BCrypt::Password.create(string, cost: cost)
-  end
-
-  def self.new_token
-    SecureRandom.urlsafe_base64
-  end
-
-  # Compares an incoming token against the stored digest for a given attribute
-  # (e.g. :activation). Used by the emailed account-activation link.
-  def authenticated?(attribute, token)
-    digest = send("#{attribute}_digest")
-    return false if digest.nil?
-
-    BCrypt::Password.new(digest).is_password?(token)
-  end
 
   def activate
     now = Time.zone.now
@@ -88,15 +68,6 @@ class User < ApplicationRecord
     generate_token_for(:recovery) if recovery_pending?
   end
 
-  def send_activation_email
-    UserMailer.account_activation(self).deliver_now
-  end
-
-  def send_activation_email_after_updating_digest
-    create_activation_digest
-    save
-    send_activation_email
-  end
 
   # A new account for someone an admin is inviting. It can't be signed in to:
   # it isn't activated, and its password is random and never shown. Accepting
@@ -137,12 +108,5 @@ class User < ApplicationRecord
 
   def account_type
     admin? ? "admin" : "basic"
-  end
-
-  private
-
-  def create_activation_digest
-    self.activation_token = User.new_token
-    self.activation_digest = User.digest(activation_token)
   end
 end

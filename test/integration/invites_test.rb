@@ -157,25 +157,29 @@ class InvitesTest < ActionDispatch::IntegrationTest
     assert_not user.reload.activated?
   end
 
-  test "existing accounts are reported, not reinvited" do
+  test "an active account is reported, not reinvited" do
     active = make_user
-    waiting = make_user(activated: false)
-    post invites_path, params: { emails: "#{active.email_address} #{waiting.email_address} not-an-address" }
+    post invites_path, params: { emails: "#{active.email_address} not-an-address" }
     follow_redirect!
     assert_match "already has an account", response.body
-    assert_match "signed up already", response.body
     assert_match "isn&#39;t an email address", response.body
-    assert_nil waiting.reload.invite_sent_at
+    assert_nil active.reload.invite_sent_at
   end
 
-  test "a pending invitation can be withdrawn, and it's not on the activation list" do
+  # From before accounts were by invitation: signed up, never activated.
+  test "an older account never activated is invited like a new one" do
+    waiting = make_user(activated: false)
+    post invites_path, params: { emails: waiting.email_address }
+    assert waiting.reload.invite_pending?
+    delete session_path
+    follow_invitation(waiting)
+    patch accept_invite_path, params: { password: "a-new-pass1", password_confirmation: "a-new-pass1" }
+    assert waiting.reload.activated?
+  end
+
+  test "a pending invitation can be withdrawn" do
     post invites_path, params: { emails: "new@example.com" }
     user = User.find_by!(email_address: "new@example.com")
-
-    get unactivated_users_path
-    assert_no_match "new@example.com", response.body
-    post activate_user_path(user)
-    assert_not user.reload.activated?
 
     delete invite_path(user)
     assert_not User.exists?(user.id)

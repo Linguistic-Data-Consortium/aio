@@ -19,7 +19,7 @@
         <td>
           <% if u.activated? %><%= u.admin? ? "Admin" : "Active" %>
           <% elsif u.invite_pending? %><%= link_to "Invited", invites_path %>
-          <% else %><%= link_to "Awaiting activation", unactivated_users_path %><% end %>
+          <% else %>Not activated: <%= link_to "invite them", invites_path %> to let them in<% end %>
         </td>
         <td><%= u.groups.map(&:name).sort.join(", ") %></td>
         <td>
