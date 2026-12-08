@@ -58,3 +58,8 @@
 # config/master.key with it, on a fresh clone.
 /config/credentials.yml.enc
 
+
+# script/act_it_out's packages, and the suggestions it writes by default. The
+# suggestions are for a person to read; the app never reads them.
+/script/act_it_out/node_modules
+/act_it_out_suggestions

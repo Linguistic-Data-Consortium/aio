@@ -1,0 +1,13 @@
+{
+  "name": "act-it-out-suggest",
+  "private": true,
+  "description": "Suggests how to bring Xin Wei's Act it Out code into aio. See README.md.",
+  "type": "module",
+  "scripts": {
+    "suggest": "node suggest.js"
+  },
+  "dependencies": {
+    "acorn": "^8.16.0",
+    "postcss": "^8.5.6"
+  }
+}

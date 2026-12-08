@@ -32,8 +32,9 @@ class ActItOutTest < ActionDispatch::IntegrationTest
 
     get act_it_out_version_path("b")
     assert_response :success
-    assert_match "Version B", response.body
-    assert_match "coming soon", response.body
+    assert_select ".act-it-out.act-it-out-b[data-controller=act-it-out][data-act-it-out-version-value=b]"
+    assert_select ".version-badge", "Version B"
+    %w[ warmup read questions review ].each { |v| assert_select "section.view#view-#{v}" }
   end
 
   test "membership is by the group's name, ignoring case" do

@@ -1,0 +1,100 @@
+/*
+  Act it Out, both versions. STUB: stands in for Xin Wei's styles.css.
+
+  Everything is nested in .act-it-out, so none of it reaches the rest of the
+  app. What one version alone has goes in a block under
+  .act-it-out:where(.act-it-out-a) or -b (see the end), as in ugain.
+*/
+
+/* The tool fills the window, as Xin's page did. */
+body:has(> .act-it-out) { margin: 0; }
+
+.act-it-out {
+  --ink: #1f2937;
+  --muted: #6b7280;
+  --accent: #f59e0b;
+  --accent-dark: #d97706;
+  --paper: #ffffff;
+
+  min-height: 100vh;
+  font-family: system-ui, sans-serif;
+  color: var(--ink);
+  background: linear-gradient(to bottom right, #fffbeb, #ffedd5);
+
+  .app-shell { max-width: 60rem; margin: 0 auto; padding: 1.5rem; }
+
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.25rem; }
+  .title-row { display: flex; align-items: center; gap: .75rem; }
+  .title-row h1 { font-size: 1.75rem; margin: 0; }
+  .exit { color: var(--muted); text-decoration: none; font-size: 1.5rem; }
+  .exit:hover { color: var(--ink); }
+  .version-badge {
+    padding: .2rem .7rem;
+    border-radius: 999px;
+    font-size: .85rem;
+    font-weight: 600;
+    color: white;
+    background: var(--accent);
+  }
+  .page-timer-box {
+    display: flex; gap: .4rem; align-items: center;
+    padding: .4rem .8rem;
+    border-radius: .5rem;
+    background: var(--paper);
+    font-variant-numeric: tabular-nums;
+    box-shadow: 0 1px 3px rgb(0 0 0 / .1);
+  }
+
+  .tabs { display: flex; gap: .5rem; margin-bottom: 1.25rem; flex-wrap: wrap; }
+  .tab {
+    padding: .5rem 1rem;
+    font: inherit;
+    color: var(--muted);
+    background: rgb(255 255 255 / .6);
+    border: 0;
+    border-radius: .5rem;
+    cursor: pointer;
+  }
+  .tab:hover { color: var(--ink); }
+  .tab.active { color: white; background: var(--accent); }
+
+  .view {
+    padding: 2rem;
+    background: var(--paper);
+    border-radius: .75rem;
+    box-shadow: 0 10px 15px -3px rgb(0 0 0 / .1);
+  }
+  .view h2 { margin: 0 0 .5rem; font-size: 1.5rem; }
+  .hint { color: var(--muted); margin: 0 0 1.5rem; }
+
+  .script { margin-bottom: 1.5rem; font-size: 1.25rem; line-height: 1.7; }
+  .line { margin: 0 0 .75rem; }
+
+  .primary {
+    padding: .7rem 1.5rem;
+    font: inherit;
+    font-weight: 600;
+    color: white;
+    background: var(--accent);
+    border: 0;
+    border-radius: .5rem;
+    cursor: pointer;
+  }
+  .primary:hover { background: var(--accent-dark); }
+}
+
+/* Version B alone: an orange accent, and the speakers of a script. */
+.act-it-out:where(.act-it-out-b) {
+  --accent: #f97316;
+  --accent-dark: #ea580c;
+
+  .speaker {
+    display: inline-block;
+    min-width: 5.5rem;
+    margin-right: .5rem;
+    font-weight: 600;
+    color: var(--accent-dark);
+  }
+  .turns .line { padding: .5rem .75rem; border-radius: .5rem; }
+  .line.child { background: #fff7ed; }
+}

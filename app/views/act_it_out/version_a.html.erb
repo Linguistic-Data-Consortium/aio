@@ -1,0 +1,55 @@
+<% content_for :title, "Act it Out — Version A" %>
+<%#
+  Act it Out, Version A. STUB: stands in for the <body> of Xin Wei's
+  index.html for this version. Plain HTML: its code is app/javascript/act_it_out
+  (shared by both versions), started by the act-it-out Stimulus controller; its
+  styles are act_it_out.css, scoped to .act-it-out.
+%>
+<div class="act-it-out act-it-out-a" data-controller="act-it-out" data-act-it-out-version-value="a">
+  <main class="app-shell">
+    <header class="topbar">
+      <div class="title-row">
+        <%= link_to "←", act_it_out_path, class: "exit", title: "Back to the versions" %>
+        <h1>The Three Little Pigs</h1>
+        <span class="version-badge">Version A</span>
+      </div>
+      <div class="page-timer-box" aria-label="Time on this page">
+        <span class="page-timer-icon" aria-hidden="true">⏱️</span>
+        <span id="page-timer">0:00</span>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button type="button" class="tab" role="tab" data-goto="warmup">Warm-up</button>
+      <button type="button" class="tab" role="tab" data-goto="read">Read</button>
+      <button type="button" class="tab" role="tab" data-goto="questions">Questions</button>
+      <button type="button" class="tab" role="tab" data-goto="review">Review</button>
+    </nav>
+
+    <section class="view" id="view-warmup">
+      <h2>Warm-up</h2>
+      <p class="hint">STUB: the microphone check and the practice words go here.</p>
+      <button type="button" class="primary" data-goto="read">Start reading</button>
+    </section>
+
+    <section class="view" id="view-read" hidden>
+      <h2>Read the story</h2>
+      <p class="hint">Version A: the Wolf's monologue, read solo.</p>
+      <div class="script solo">
+        <p class="line">STUB: the Wolf's monologue goes here.</p>
+      </div>
+      <button type="button" class="primary" data-goto="questions">Next</button>
+    </section>
+
+    <section class="view" id="view-questions" hidden>
+      <h2>Questions</h2>
+      <p class="hint">STUB: the comprehension and reflection questions go here.</p>
+      <button type="button" class="primary" data-goto="review">Finish</button>
+    </section>
+
+    <section class="view" id="view-review" hidden>
+      <h2>Review</h2>
+      <p class="hint">STUB: the recordings, to listen to, go here.</p>
+    </section>
+  </main>
+</div>

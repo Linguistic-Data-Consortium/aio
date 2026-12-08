@@ -1,7 +1,7 @@
 # Act it Out: Xin Wei's (github: xweidp) reading pilot, The Three Little Pigs,
-# in two versions. For now these are only its container pages: the choice of
-# version, and a splash page where each version will go. The tool itself is
-# still to be copied in.
+# in two versions: the choice of version, and each version's page. The pages
+# are stubs for now, with the shape the tool will have; Xin's code is still to
+# be copied in.
 #
 # For members of the Act It Out Test group, and admins (User#act_it_out?).
 class ActItOutController < ApplicationController
@@ -16,10 +16,10 @@ class ActItOutController < ApplicationController
   def index
   end
 
-  # Where a version will run. A splash page until the tool comes over.
+  # A version of the tool: its own page (act_it_out/version_a, version_b),
+  # with the code and styles both share.
   def show
-    @letter = params[:version]
-    @version = VERSIONS.fetch(@letter)
+    render "version_#{params[:version]}"
   end
 
   private
