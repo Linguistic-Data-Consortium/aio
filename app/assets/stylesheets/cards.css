@@ -12,7 +12,7 @@
   align-items: center;
   justify-content: center;
   font-family: system-ui, sans-serif;
-  background: linear-gradient(to bottom right, #eff6ff, #e0e7ff);
+  background: linear-gradient(to bottom right, #f0fdf4, #d1fae5);
 }
 .card-page.warm { background: linear-gradient(to bottom right, #fffbeb, #ffedd5); }
 
@@ -46,7 +46,6 @@
   box-shadow: 0 25px 50px -12px rgb(0 0 0 / .25);
   transform: translateY(-.25rem);
 }
-.card.purple { --accent: #a855f7; --accent-light: #f3e8ff; --accent-text: #9333ea; }
 .card.orange { --accent: #f97316; --accent-light: #ffedd5; --accent-text: #ea580c; }
 
 .card .badge {
@@ -98,7 +97,7 @@
   border-radius: .5rem;
   transition: border-color .15s, box-shadow .15s;
 }
-.field input:focus { outline: none; border-color: #6366f1; box-shadow: 0 0 0 3px rgb(99 102 241 / .25); }
+.field input:focus { outline: none; border-color: #10b981; box-shadow: 0 0 0 3px rgb(16 185 129 / .25); }
 
 .button {
   display: block;
@@ -107,18 +106,18 @@
   font: inherit;
   font-weight: 600;
   color: white;
-  background: #4f46e5;
+  background: #047857;
   border: 0;
   border-radius: .5rem;
   cursor: pointer;
   transition: background .15s;
 }
-.button:hover { background: #4338ca; }
-.button:focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }
+.button:hover { background: #065f46; }
+.button:focus-visible { outline: 2px solid #047857; outline-offset: 2px; }
 
 .panel .links { margin: 1.5rem 0 0; text-align: center; font-size: .875rem; color: #6b7280; }
 .panel .links p { margin: .5rem 0 0; }
-.panel .links a, .card-page a.link { color: #4f46e5; font-weight: 500; text-decoration: none; }
+.panel .links a, .card-page a.link { color: #047857; font-weight: 500; text-decoration: none; }
 .panel .links a:hover, .card-page a.link:hover { text-decoration: underline; }
 
 /* The flash partial's messages, on a card page. */
@@ -134,8 +133,8 @@
 .card p.note { margin-top: .75rem; font-size: .875rem; color: #6b7280; }
 
 /* A second, quieter button beside .button. */
-.button.secondary { color: #4f46e5; background: white; box-shadow: inset 0 0 0 1px #c7d2fe; }
-.button.secondary:hover { background: #eef2ff; }
+.button.secondary { color: #047857; background: white; box-shadow: inset 0 0 0 1px #a7f3d0; }
+.button.secondary:hover { background: #ecfdf5; }
 a.button { box-sizing: border-box; text-align: center; text-decoration: none; }
 .panel .buttons { display: grid; gap: .75rem; }
 .panel form.button_to { margin: 0; }
