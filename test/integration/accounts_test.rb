@@ -159,21 +159,4 @@ class AccountsTest < ActionDispatch::IntegrationTest
     assert_response :redirect
     refute waiting.reload.activated
   end
-
-  # ── password reset ──────────────────────────────────────────────────────
-
-  # A reset request with no mail configured must change nothing. An earlier
-  # shape of this action set the password submitted on the form and deactivated
-  # the account, so anyone who knew an address could lock its owner out. This
-  # one refuses and says so.
-  test "with no mail, a reset request changes nothing" do
-    u = make_user(activated: true)
-    before = u.password_digest
-
-    post passwords_path, params: { email_address: u.email_address,
-                                   password: "attacker-chosen", password_confirmation: "attacker-chosen" }
-    assert_redirected_to new_session_path
-    assert_equal before, u.reload.password_digest, "the password must not have changed"
-    assert u.reload.activated, "the account must not have been deactivated"
-  end
 end

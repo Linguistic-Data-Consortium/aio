@@ -11,7 +11,15 @@ Rails.application.routes.draw do
 
   # Authentication: Rails 8 session-based, with activation.
   resource :session
-  resources :passwords, param: :token
+
+  # Passwords. There is no email, so no emailed reset: a signed-in user changes
+  # theirs on the account page, and someone locked out follows a link an admin
+  # made for them, /recover#<token> (PasswordRecoveriesController).
+  get   "/account/password", to: "account_passwords#edit", as: :account_password
+  patch "/account/password", to: "account_passwords#update"
+  get   "/recover", to: "password_recoveries#show", as: :recover_password
+  post  "/recover", to: "password_recoveries#claim", as: :claim_recovery
+  patch "/recover", to: "password_recoveries#update"
   resources :account_activations, only: %i[ edit ]
 
   # Sign-up. **Two paths reach users#create**: /signup, which is what the form
@@ -20,7 +28,9 @@ Rails.application.routes.draw do
   # posting to the other one.
   get  "/signup", to: "users#new"
   post "/signup", to: "users#create"
-  resources :users, only: %i[ new create ] do
+  resources :users, only: %i[ index new create ] do
+    # An admin's reset link for someone locked out (no email here).
+    resource :recovery_link, controller: "password_recoveries", only: %i[ create destroy ]
     collection do
       get  :unactivated
     end

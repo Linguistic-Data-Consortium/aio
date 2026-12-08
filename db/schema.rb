@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_08_120001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_08_130000) do
   create_table "group_users", force: :cascade do |t|
     t.integer "group_id", null: false
     t.integer "user_id", null: false
@@ -50,6 +50,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_120001) do
     t.datetime "updated_at", null: false
     t.datetime "invite_sent_at"
     t.integer "invite_sent_by_id"
+    t.datetime "recovery_issued_at"
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
     t.index ["invite_sent_by_id"], name: "index_users_on_invite_sent_by_id"
   end

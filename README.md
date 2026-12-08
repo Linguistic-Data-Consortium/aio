@@ -49,15 +49,35 @@ cp config/deploy.yml.example config/deploy.yml
 Then fill in your own servers, registry and image name. Your copy stays out of
 the repository, so a public clone carries nobody's hosts.
 
-## Email
+## Accounts without email
 
-Outbound email is **off** unless `MAIL_ENABLED` is `true` in the environment.
-With it off, signing up lands on a page saying an administrator has to activate
-the account, and a password-reset request refuses rather than pretending.
+The app is built to run with no outbound email, and that is the default:
+`MAIL_ENABLED` is off unless set to `true` in the environment. Nothing needs
+mail to work.
 
-If you configure SMTP, set `MAIL_ENABLED` **in the same change**. An instance
-with working SMTP and the flag unset will tell people it sends no email while
-sending activation mail, because only the password reset consults the flag.
+- **Invitations.** An admin invites people from **Invitations**. Each pending
+  invitation's link is on that page, to copy and pass on. It lasts a week, and
+  it can be sent again or withdrawn. The person follows it, chooses a password,
+  and is signed in, already in any groups the admin ticked.
+- **Signing up.** Someone who signs up waits until an admin activates them from
+  **Accounts awaiting activation**.
+- **Changing a password.** A signed-in user does this from their account page,
+  with their current password. Their other sessions are signed out.
+- **A forgotten password.** An admin makes a reset link from **Users** and
+  passes it on. It lasts a day and works once.
+
+Links are of the form `/invites/accept#<token>` and `/recover#<token>`. A
+browser never sends the part after `#`, so tokens stay out of the server's
+logs. The page posts it once it has loaded.
+
+If you do set `MAIL_ENABLED`, sign-up sends an activation link and invitations
+are also emailed. There is no emailed password reset either way.
+
+## Roles
+
+There is one role, admin, plus groups: named sets of users that admins create
+and fill from **Groups**. Anyone who is not an admin and in no group is a basic
+user.
 
 ## Tests
 

@@ -1,0 +1,45 @@
+<% content_for :title, "Users" %>
+<h1>Users</h1>
+<%= render "layouts/flash" %>
+
+<p>
+  Someone who has forgotten their password needs a reset link: make one here and pass it on.
+  A link lasts <%= User::RECOVERY_LIFETIME.inspect %> and works once.
+</p>
+
+<table>
+  <thead>
+    <tr><th>Email address</th><th>Name</th><th>Status</th><th>Groups</th><th>Reset link</th></tr>
+  </thead>
+  <tbody>
+    <% @users.each do |u| %>
+      <tr id="user_<%= u.id %>">
+        <td><%= u.email_address %></td>
+        <td><%= u.name %></td>
+        <td>
+          <% if u.activated? %><%= u.admin? ? "Admin" : "Active" %>
+          <% elsif u.invite_pending? %><%= link_to "Invited", invites_path %>
+          <% else %><%= link_to "Awaiting activation", unactivated_users_path %><% end %>
+        </td>
+        <td><%= u.groups.map(&:name).sort.join(", ") %></td>
+        <td>
+          <% if u.activated? %>
+            <% if (token = u.recovery_token) %>
+              <input type="text" readonly size="30" value="<%= recover_password_url(anchor: token) %>" aria-label="Reset link for <%= u.email_address %>">
+              <%= button_to "Cancel", user_recovery_link_path(u), method: :delete %>
+            <% else %>
+              <%= button_to "Make reset link", user_recovery_link_path(u),
+                            form: { data: { turbo_confirm: "Make a password-reset link for #{u.email_address}?" } } %>
+            <% end %>
+          <% end %>
+        </td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
+
+<p>
+  <%= link_to "Invitations", invites_path %> &middot;
+  <%= link_to "Groups", groups_path %> &middot;
+  <%= link_to "Home", root_path %>
+</p>

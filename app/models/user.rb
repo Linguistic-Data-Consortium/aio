@@ -7,10 +7,13 @@ class User < ApplicationRecord
 
   normalizes :email_address, with: ->(e) { e.strip.downcase }
 
-  # Token used by PasswordsController for the emailed reset link. Invalidated
-  # once the password changes because it's derived from the password salt.
-  generates_token_for :password_reset, expires_in: 15.minutes do
-    password_salt&.last(10)
+  # A reset link an admin makes for someone locked out
+  # (PasswordRecoveriesController). Void once used (the password salt changes),
+  # once the admin cancels it or makes another (recovery_issued_at changes), and
+  # after a day.
+  RECOVERY_LIFETIME = 1.day
+  generates_token_for :recovery, expires_in: RECOVERY_LIFETIME do
+    [ password_salt&.last(10), recovery_issued_at&.iso8601(6) ]
   end
 
   # The link in an invitation (InvitesController). Signed rather than stored,
@@ -22,7 +25,7 @@ class User < ApplicationRecord
     [ activated?, invite_sent_at&.iso8601(6) ]
   end
 
-  attr_accessor :remember_token, :activation_token, :reset_token
+  attr_accessor :remember_token, :activation_token
   before_create :create_activation_digest
 
   VALID_USERNAME_REGEX = /\A[-a-zA-Z0-9_.]+\Z/
@@ -64,12 +67,22 @@ class User < ApplicationRecord
     update_columns(activated: true, activated_at: now, confirmed_at: now)
   end
 
-  # Flips the user back to "not activated" and tears down all live sessions.
-  # Used when a password reset is requested on an instance without outbound
-  # mail — the user is parked until an administrator verifies them.
-  def deactivate
-    update_columns(activated: false, activated_at: nil, confirmed_at: nil)
-    sessions.destroy_all
+  def issue_recovery!
+    update_columns(recovery_issued_at: Time.current)
+  end
+
+  def cancel_recovery!
+    update_columns(recovery_issued_at: nil)
+  end
+
+  # A link outstanding and still within its lifetime. (One already used is
+  # cleared when it's used.)
+  def recovery_pending?
+    recovery_issued_at.present? && recovery_issued_at > RECOVERY_LIFETIME.ago
+  end
+
+  def recovery_token
+    generate_token_for(:recovery) if recovery_pending?
   end
 
   def send_activation_email

@@ -1,0 +1,17 @@
+<% content_for :title, "Choose a new password" %>
+<h1>Choose a new password</h1>
+<%= render "layouts/flash" %>
+
+<p>For <strong><%= @user.email_address %></strong>.</p>
+
+<%= form_with url: recover_password_path, method: :patch, data: { turbo: false } do |f| %>
+  <div>
+    <%= f.label :password, "New password" %>
+    <%= f.password_field :password, required: true, minlength: User::MINIMUM_PASSWORD_LENGTH, autocomplete: "new-password" %>
+  </div>
+  <div>
+    <%= f.label :password_confirmation, "Confirm new password" %>
+    <%= f.password_field :password_confirmation, required: true, autocomplete: "new-password" %>
+  </div>
+  <%= f.submit "Set password" %>
+<% end %>

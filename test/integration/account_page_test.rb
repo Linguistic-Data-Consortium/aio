@@ -96,6 +96,6 @@ class AccountPageTest < ActionDispatch::IntegrationTest
   test "it offers a way to change the password" do
     sign_in make_user
     get account_path
-    assert_match new_password_path, response.body
+    assert_match account_password_path, response.body
   end
 end

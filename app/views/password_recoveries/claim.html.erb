@@ -1,0 +1,6 @@
+<% content_for :title, "Reset your password" %>
+<h1>Reset your password</h1>
+<%= render "layouts/flash" %>
+<%= render "shared/fragment_claim", url: claim_recovery_path,
+           waiting: "Opening your reset link…",
+           missing: "This page needs the reset link an administrator gave you. If you've forgotten your password, ask an administrator for one." %>
