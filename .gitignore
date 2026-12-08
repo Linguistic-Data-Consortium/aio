@@ -52,10 +52,10 @@
 
 # The encrypted credentials. Not tracked, so a public clone carries no
 # secret_key_base: a cookie signed with one instance's key is accepted by any
-# instance sharing it, so every deployment needs its own. The file still
-# reaches the Docker image, because the image is built from the working tree
-# rather than from git. `bin/rails credentials:edit` creates it, and
-# config/master.key with it, on a fresh clone.
+# instance sharing it, so every deployment needs its own. Kamal builds from a
+# clean git checkout, so the image doesn't have it either: a deploy gets the
+# key as SECRET_KEY_BASE, from .kamal/secrets. `bin/rails credentials:edit`
+# creates it, and config/master.key with it, on a fresh clone.
 /config/credentials.yml.enc
 
 
