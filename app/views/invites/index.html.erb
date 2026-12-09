@@ -1,69 +1,90 @@
 <% content_for :title, "Invitations" %>
-<h1>Invitations</h1>
-<%= render "layouts/flash" %>
+<div class="card-page admin">
+  <div class="card-page-inner">
+    <header>
+      <%= link_to "← Dashboard", dashboard_path, class: "back" %>
+      <h1>Invitations</h1>
+      <p>Accounts are by invitation only</p>
+    </header>
+    <%= render "layouts/flash" %>
 
-<% if flash[:invite_results].present? %>
-  <ul class="flash notice">
-    <% flash[:invite_results].each do |line| %><li><%= line %></li><% end %>
-  </ul>
-<% end %>
+    <% if flash[:invite_results].present? %>
+      <ul class="flash notice">
+        <% flash[:invite_results].each do |line| %><li><%= line %></li><% end %>
+      </ul>
+    <% end %>
 
-<h2>Invite people</h2>
-<%= form_with url: invites_path do |f| %>
-  <div>
-    <%= f.label :emails, "Email addresses, one or more, separated by spaces, commas or new lines" %><br>
-    <%= f.text_area :emails, rows: 4, cols: 50, required: true %>
+    <section class="panel wide">
+      <h2>Invite people</h2>
+      <%= form_with url: invites_path do |f| %>
+        <div class="field">
+          <%= f.label :emails, "Email addresses" %>
+          <%= f.text_area :emails, rows: 3, required: true, placeholder: "one@example.com, two@example.com" %>
+          <p class="hint">One or more, separated by spaces, commas or new lines.</p>
+        </div>
+        <% if @groups.any? %>
+          <fieldset class="checks">
+            <legend>Add them to these groups (optional)</legend>
+            <div class="chips">
+              <% @groups.each do |g| %>
+                <label><%= check_box_tag "group_ids[]", g.id, false, id: "group_#{g.id}" %> <%= g.name %></label>
+              <% end %>
+            </div>
+          </fieldset>
+        <% end %>
+        <%= f.submit "Send invitations", class: "button" %>
+      <% end %>
+      <% unless Rails.application.config.x.mail_enabled %>
+        <p class="note">This instance sends no email. Each pending invitation's link is in the list below: copy it and pass it on yourself.</p>
+      <% end %>
+    </section>
+
+    <section class="panel wide">
+      <h2>Sent</h2>
+      <% if @invitations.empty? %>
+        <p class="empty">No invitations have been sent.</p>
+      <% else %>
+        <div class="table-scroll">
+          <table class="records">
+            <thead>
+              <tr><th>Email address</th><th>Groups</th><th>Sent</th><th>Status</th><th>Link</th><th></th></tr>
+            </thead>
+            <tbody>
+              <% @invitations.each do |u| %>
+                <tr>
+                  <td class="primary"><%= u.email_address %></td>
+                  <td class="groups"><%= u.groups.map(&:name).sort.join(", ") %></td>
+                  <td class="muted">
+                    <%= u.invite_sent_at.to_fs(:short) %>
+                    <% if u.invite_sent_by %><div class="sub">by <%= u.invite_sent_by.display_name %></div><% end %>
+                  </td>
+                  <td>
+                    <% if u.activated? %><span class="status accepted">Accepted</span>
+                    <% elsif u.invite_expired? %><span class="status expired">Expired</span>
+                    <% else %><span class="status pending">Pending</span><% end %>
+                  </td>
+                  <td>
+                    <% if u.invite_pending? && !u.invite_expired? %>
+                      <input type="text" readonly class="copy-link" value="<%= accept_invite_url(anchor: u.generate_token_for(:invite)) %>" aria-label="Invitation link for <%= u.email_address %>">
+                    <% end %>
+                  </td>
+                  <td>
+                    <% if u.invite_pending? %>
+                      <div class="actions">
+                        <%= button_to "Send again", resend_invite_path(u), class: "button secondary small" %>
+                        <%= button_to "Withdraw", invite_path(u), method: :delete, class: "button danger small",
+                                      form: { data: { turbo_confirm: "Withdraw the invitation to #{u.email_address}?" } } %>
+                      </div>
+                    <% end %>
+                  </td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      <% end %>
+    </section>
+
+    <%= render "pages/signed_in_footer" %>
   </div>
-  <% if @groups.any? %>
-    <fieldset>
-      <legend>Add them to these groups (optional)</legend>
-      <% @groups.each do |g| %>
-        <label><%= check_box_tag "group_ids[]", g.id, false, id: "group_#{g.id}" %> <%= g.name %></label><br>
-      <% end %>
-    </fieldset>
-  <% end %>
-  <%= f.submit "Send invitations" %>
-<% end %>
-<% unless Rails.application.config.x.mail_enabled %>
-  <p>This instance sends no email. Each pending invitation's link is shown below: pass it on to the person yourself.</p>
-<% end %>
-
-<h2>Sent</h2>
-<% if @invitations.empty? %>
-  <p>No invitations have been sent.</p>
-<% else %>
-  <table>
-    <thead>
-      <tr><th>Email address</th><th>Groups</th><th>Sent</th><th>By</th><th>Status</th><th>Link</th><th></th></tr>
-    </thead>
-    <tbody>
-      <% @invitations.each do |u| %>
-        <tr>
-          <td><%= u.email_address %></td>
-          <td><%= u.groups.map(&:name).sort.join(", ") %></td>
-          <td><%= u.invite_sent_at.to_fs(:short) %></td>
-          <td><%= u.invite_sent_by&.display_name %></td>
-          <td>
-            <% if u.activated? %>Accepted
-            <% elsif u.invite_expired? %>Expired
-            <% else %>Pending<% end %>
-          </td>
-          <td>
-            <% if u.invite_pending? && !u.invite_expired? %>
-              <input type="text" readonly size="30" value="<%= accept_invite_url(anchor: u.generate_token_for(:invite)) %>" aria-label="Invitation link for <%= u.email_address %>">
-            <% end %>
-          </td>
-          <td>
-            <% if u.invite_pending? %>
-              <%= button_to "Send again", resend_invite_path(u) %>
-              <%= button_to "Withdraw", invite_path(u), method: :delete,
-                            form: { data: { turbo_confirm: "Withdraw the invitation to #{u.email_address}?" } } %>
-            <% end %>
-          </td>
-        </tr>
-      <% end %>
-    </tbody>
-  </table>
-<% end %>
-
-<p><%= link_to "Groups", groups_path %> &middot; <%= link_to "Home", root_path %></p>
+</div>

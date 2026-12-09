@@ -1,5 +1,13 @@
 <% content_for :title, "Your invitation" %>
-<h1>Your invitation</h1>
-<%= render "shared/fragment_claim", url: claim_invite_path,
-           waiting: "Opening your invitation…",
-           missing: "This page needs the full link from your invitation." %>
+<div class="card-page">
+  <div class="card-page-inner">
+    <div class="panel">
+      <h1>Your invitation</h1>
+      <div class="links">
+        <%= render "shared/fragment_claim", url: claim_invite_path,
+                   waiting: "Opening your invitation…",
+                   missing: "This page needs the full link from your invitation." %>
+      </div>
+    </div>
+  </div>
+</div>

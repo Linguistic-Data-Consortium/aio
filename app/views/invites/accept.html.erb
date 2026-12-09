@@ -1,21 +1,28 @@
 <% content_for :title, "Set up your account" %>
-<h1>Set up your account</h1>
-<%= render "layouts/flash" %>
+<div class="card-page">
+  <div class="card-page-inner">
+    <div class="panel">
+      <h1>Set up your account</h1>
+      <p class="subtitle">You've been invited as <strong><%= @user.email_address %></strong></p>
+      <%= render "layouts/flash" %>
 
-<p>You've been invited as <strong><%= @user.email_address %></strong>. Choose a password to finish.</p>
-
-<%= form_with url: accept_invite_path, method: :patch, data: { turbo: false } do |f| %>
-  <div>
-    <%= f.label :name, "User name (optional: letters, numbers, - _ .)" %>
-    <%= f.text_field :name, value: @user.name, maxlength: 30, autocomplete: "username" %>
+      <%= form_with url: accept_invite_path, method: :patch, data: { turbo: false } do |f| %>
+        <div class="field">
+          <%= f.label :name, "User name (optional)" %>
+          <%= f.text_field :name, value: @user.name, maxlength: 30, autocomplete: "username" %>
+          <p class="hint">Letters, numbers, and - _ . only.</p>
+        </div>
+        <div class="field">
+          <%= f.label :password %>
+          <%= f.password_field :password, required: true, minlength: User::MINIMUM_PASSWORD_LENGTH, autocomplete: "new-password" %>
+          <p class="hint">At least <%= User::MINIMUM_PASSWORD_LENGTH %> characters.</p>
+        </div>
+        <div class="field">
+          <%= f.label :password_confirmation, "Confirm password" %>
+          <%= f.password_field :password_confirmation, required: true, autocomplete: "new-password" %>
+        </div>
+        <%= f.submit "Create account", class: "button" %>
+      <% end %>
+    </div>
   </div>
-  <div>
-    <%= f.label :password %>
-    <%= f.password_field :password, required: true, minlength: User::MINIMUM_PASSWORD_LENGTH, autocomplete: "new-password" %>
-  </div>
-  <div>
-    <%= f.label :password_confirmation, "Confirm password" %>
-    <%= f.password_field :password_confirmation, required: true, autocomplete: "new-password" %>
-  </div>
-  <%= f.submit "Create account" %>
-<% end %>
+</div>
