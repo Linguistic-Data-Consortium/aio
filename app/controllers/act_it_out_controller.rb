@@ -19,6 +19,10 @@ class ActItOutController < ApplicationController
   # A version of the tool: its own page (act_it_out/version_a, version_b),
   # with the code and styles both share.
   def show
+    # Only her stylesheet for this version, exactly as she wrote it, and
+    # aio's own part: not the rest of aio's styles, which would reach into
+    # her markup, nor hers anywhere else.
+    @stylesheets = [ "version_#{params[:version]}/styles", "act_it_out" ]
     render "version_#{params[:version]}"
   end
 

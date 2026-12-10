@@ -18,8 +18,11 @@
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/icon.png">
 
-    <%# Includes all stylesheet files in app/assets/stylesheets %>
-    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%# Every stylesheet in app/assets, unless the page names its own
+        (@stylesheets: Act it Out's versions, whose styles are Xin's). All are
+        tracked, so moving between pages with different ones reloads the page
+        and no page's styles linger on another. %>
+    <%= stylesheet_link_tag(*(@stylesheets || [:app]), "data-turbo-track": "reload") %>
     <%= javascript_importmap_tags %>
   </head>
 

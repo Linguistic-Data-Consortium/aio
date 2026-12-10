@@ -1,55 +1,31 @@
 <% content_for :title, "Act it Out — Version A" %>
 <%#
-  Act it Out, Version A. STUB: stands in for the <body> of Xin Wei's
-  index.html for this version. Plain HTML: its code is app/javascript/act_it_out
-  (shared by both versions), started by the act-it-out Stimulus controller; its
-  styles are act_it_out.css, scoped to .act-it-out.
+  Act it Out, Version A: aio's part of the page. Everything inside the
+  wrapper is Xin Wei's, copied exactly (script/act_it_out/README.md), so each can be
+  diffed with hers:
+
+    _version_a_body.html.erb              her index.html's <body>   (html.js)
+    vendor/act_it_out/version_a/styles.css  her styles.css            (copied whole)
+    vendor/act_it_out/version_a/app.js      her app.js                (js.js)
+    public/act_it_out/a/audio/              her audio/                (copied whole)
+
+  Her app.js runs as it did on her page: a plain script, after her markup,
+  run once when the page loads. So every visit to this page is a full page
+  load (turbo-visit-control), and leaving it is one too (its stylesheets
+  differ from every other page's), so her listeners and timers end with it.
+  Before it, aio's host.js defines the functions her code calls for the parts
+  aio handles itself. Change her parts by copying hers in again; change aio's
+  here.
 %>
-<div class="act-it-out act-it-out-a" data-controller="act-it-out" data-act-it-out-version-value="a">
-  <main class="app-shell">
-    <header class="topbar">
-      <div class="title-row">
-        <%= link_to "←", act_it_out_path, class: "exit", title: "Back to the versions" %>
-        <h1>The Three Little Pigs</h1>
-        <span class="version-badge">Version A</span>
-      </div>
-      <div class="page-timer-box" aria-label="Time on this page">
-        <span class="page-timer-icon" aria-hidden="true">⏱️</span>
-        <span id="page-timer">0:00</span>
-      </div>
-    </header>
-
-    <nav class="tabs" role="tablist">
-      <button type="button" class="tab" role="tab" data-goto="warmup">Warm-up</button>
-      <button type="button" class="tab" role="tab" data-goto="read">Read</button>
-      <button type="button" class="tab" role="tab" data-goto="questions">Questions</button>
-      <button type="button" class="tab" role="tab" data-goto="review">Review</button>
-    </nav>
-
-    <section class="view" id="view-warmup">
-      <h2>Warm-up</h2>
-      <p class="hint">STUB: the microphone check and the practice words go here.</p>
-      <button type="button" class="primary" data-goto="read">Start reading</button>
-    </section>
-
-    <section class="view" id="view-read" hidden>
-      <h2>Read the story</h2>
-      <p class="hint">Version A: the Wolf's monologue, read solo.</p>
-      <div class="script solo">
-        <p class="line">STUB: the Wolf's monologue goes here.</p>
-      </div>
-      <button type="button" class="primary" data-goto="questions">Next</button>
-    </section>
-
-    <section class="view" id="view-questions" hidden>
-      <h2>Questions</h2>
-      <p class="hint">STUB: the comprehension and reflection questions go here.</p>
-      <button type="button" class="primary" data-goto="review">Finish</button>
-    </section>
-
-    <section class="view" id="view-review" hidden>
-      <h2>Review</h2>
-      <p class="hint">STUB: the recordings, to listen to, go here.</p>
-    </section>
-  </main>
+<% content_for :head do %>
+  <meta name="turbo-visit-control" content="reload">
+  <%# Her code asks for its clips as audio/<key>.mp3 and audio/<key>.json, next
+      to its page. This makes that public/act_it_out/a/audio/, the version's
+      own: the versions share some names for different recordings. Her markup
+      has no relative links for it to change, and aio's are absolute. %>
+  <base href="<%= act_it_out_version_path("a") %>/">
+<% end %>
+<div class="act-it-out act-it-out-a">
+<%= render "act_it_out/version_a_body" %>
 </div>
+<%= javascript_include_tag "act_it_out/host", "version_a/app" %>

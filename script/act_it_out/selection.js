@@ -1,76 +1,12 @@
-// What of Xin Wei's Act it Out the suggestions include, and what they leave to
-// the host app. Taken from ugain's bin/import-act-it-out, which brought across
-// only these parts of her app.js: what the host handles itself (recording, the
-// mic, the event log, autosave, downloads, the review list, the start screen)
-// it left out, and so does this. suggest.js reads these lists; edit them here
-// when her code or the host's share of it changes.
+// What of Xin Wei's Act it Out the host app handles itself, so that her copy in
+// aio leaves it out. Taken from ugain's bin/import-act-it-out, which left out
+// the same: recording, the mic check, the event log, autosave, downloads, the
+// review list, the start screen. html.js and js.js read these lists; edit them
+// here when her code or the host's share of it changes.
 
-// The parts of her app.js the suggestions include. A string names a top-level
-// function or variable; { statement } picks another top-level statement by its
-// exact source, and { containing } by a piece of it; { name, only } is a name
-// for one version only. Order doesn't matter: the suggestions keep hers.
-export const PORT = [
-  // Playback. Recorded clips, singly or in sequence, falling back to the
-  // browser's voice; the button that started it toggles to ⏹ and stops it.
-  'activeSpeakBtn', 'activeClipAudio', 'clipSeqCancelled',
-  'stopSpeaking', 'markSpeakingButton', 'playClip', 'playClipSequence', 'speakText', 'speakWord',
-  // The browser voice used when there's no clip.
-  'preferredVoice', 'loadPreferredVoice', 'applyVoice', { containing: 'loadPreferredVoice();' },
-  // Word-by-word highlighting from the <clip>.json timings, while Listen First
-  // plays the story.
-  'clipAlign', 'loadAlign', 'loadListenAlign', 'hlRaf', 'hlStop', 'hlStart',
-  // The "Tap to hear directions" buttons.
-  { containing: '.banner-directions' },
-
-  // Navigation. The page you're on, and every way of changing it: Next/Back
-  // through the warm-up words, the story pages and the questions, and from one
-  // page to the next. bindClicks is the one click handler for most of it.
-  'currentView', 'showView', 'bindClicks', { statement: 'bindClicks();' },
-  'currentWordIndex', 'wordCards', 'renderWordCarousel', 'handleWordNav', 'logWordShown',
-  { containing: '[data-word-nav]' }, { statement: 'renderWordCarousel();' },
-  'storyIndex', 'renderStory',
-  // A moves the storybook scene with the story; B draws each page's script.
-  { name: 'updateStoryScene', only: 'a' },
-  { name: 'scriptPairCard', only: 'b' }, { name: 'listenPairCard', only: 'b' }, { name: 'wrapWords', only: 'b' },
-  'questionIndex', 'questionsFinished', 'answers', 'renderQuestions', 'renderQuestionsNav',
-  'questionCard', 'isFirstQuestionOfGroup', 'isQuestionAnswered',
-  'renderAll', { statement: 'renderAll();' },
-  // The storybook scene, drawn once in Your Turn and cloned onto the others.
-  { containing: 'function injectScenes' },
-  // Showing the directions condensed on a return visit.
-  'seenInstructionViews',
-  // The per-page timer in the top bar.
-  'pageTimers', 'timerPage', 'timerStart', 'timerInterval', 'startPageTimer', 'stopPageTimer',
-  'updateTimerDisplay', 'formatTime', { statement: 'startPageTimer("words");' },
-  // The reader and session IDs, in app.js's hidden #reader-id and #session-id:
-  // the session ID made as app.js made it, PIGS-<time>-<four random
-  // characters>, and the reader ID its last four characters (events.js).
-  'makeSessionId', 'readerId', 'sessionId', { statement: 'sessionId.value = makeSessionId();' },
-  // The recordings' file names, as app.js named them: <reader>_<session>_<page>_trial01.wav.
-  'safeName', 'makeFilename', 'unitPromptFor',
-  // The red banner for a recording problem; the host's recording says when.
-  'recAlertEl', 'flagRecordingProblem', 'clearRecordingProblem',
-  // Her IndexedDB, where the host can keep takes until they're saved.
-  'DB_VERSION', 'dbPromise', 'openDB',
-  // The next child: 🧒 Next Child on the questions' last page and Exit & Start
-  // Next Child on the review page, through app.js's confirmation.
-  'startNewButton', 'startNewSession', 'confirmClearThen',
-  // The celebration on Finish, and its sound.
-  'showConfetti', 'cheerCtx', 'playFanfare',
-  // What showView reads of recording, to stop it on leaving a page: what's
-  // recording now (the host's recording sets active) and whether the mic check is
-  // running. And the 🔴 badge that shows while a page records.
-  'active', 'activeWord', 'micCheckStream', 'updateRecordingIndicator',
-  // The elements the question pages look up.
-  'questionList', 'questionsProgressFill',
-  // Stale, but called from showView and the story Next/Back, where with no
-  // #read-aloud on the page it does nothing.
-  'readAloudButton', 'setReadAloudState',
-];
-
-// Click targets nothing produces any more. In the suggested code each is cut
-// as a whole branch: the `const x = event.target.closest(SEL)`, the `if (x)`
-// after it, and the comment above.
+// Click targets nothing produces any more. In her copy each is left out as a
+// whole branch: the `const x = event.target.closest(SEL)`, the `if (x)` after
+// it, and the comment above.
 export const DEAD_TARGETS = {
   '[data-line-prev]': 'the green-room script',
   '[data-line-next]': 'the green-room script',
@@ -87,9 +23,9 @@ export const DEAD_TARGETS = {
   '[data-take-action]': "her review page's play and download buttons; the review list is the host's"
 };
 
-// The rest of her app.js, left to the host app, and why. Listed so the
-// suggestions can say what they left out. Names, or { containing } for a
-// statement with no name.
+// The parts of her app.js left to the host app, and why: js.js leaves these
+// out of her copy. Names of top-level functions and variables, or
+// { containing } for a statement with no name.
 export const NOT_PORTED = [
   { label: 'recording',
     why: "MediaRecorder capture, and the monitor that watched its chunks arrive. The host records.",
@@ -133,8 +69,8 @@ export const NOT_PORTED = [
     containing: ['readerId.addEventListener("change"'] }
 ];
 
-// Functions the included code calls that the host provides: its own versions
-// of these, in place of hers.
+// Functions her kept code calls that the host provides: aio's versions, in
+// app/javascript/act_it_out/host.js, in place of hers.
 export const PROVIDED = [
   { names: ['logEvent'], why: 'the event log' },
   { names: ['maybeAutoRecord', 'stopRecording'], why: 'recording, when a page is arrived at and left' },
@@ -143,8 +79,8 @@ export const PROVIDED = [
   { names: ['persistMeta'], why: 'saving the answers' }
 ];
 
-// Functions the included code calls that belong to parts left out. The host
-// can give each an empty function, as ugain does.
+// Functions her kept code calls that belong to parts left out: host.js has
+// each as an empty function, as ugain does.
 export const STUB = {
   stopWordRecording: 'word-card recording, which no page has',
   stopMicCheck: 'the mic check',
@@ -157,11 +93,11 @@ const GREEN_ROOM = 'the green-room script, which the current Theater replaced; o
 const NAME_PROMPT = 'the name recording, removed for IRB; only code left out reads it';
 export const STALE = { greenRoomTurns: GREEN_ROOM, namePrompt: NAME_PROMPT };
 
-// Cuts to her markup and the included code: pieces of the parts left out that
-// sit inside parts included. Each is removed, and the suggestion says so.
-// { name, file: 'html' | 'app', in?, from, loose? }. A `loose` cut matches
-// across differences in whitespace. One that no longer matches is reported,
-// not an error: her code may have moved on.
+// Pieces of the host's parts that sit inside parts kept: in her markup
+// (html.js) and inside her kept functions (js.js). Each is left out as whole
+// lines; where `to` keeps some of `from`'s lines, those stay. Matched ignoring
+// indentation. { name, file: 'html' | 'app', in?, from, to }. One that no
+// longer matches, or would need a line changed, is reported and not made.
 export const CUTS = [
   { name: "the review page's download panel and its note about downloading (keeping Exit & Start Next Child)",
     file: 'html', loose: true,

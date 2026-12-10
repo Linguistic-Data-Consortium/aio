@@ -32,9 +32,33 @@ class ActItOutTest < ActionDispatch::IntegrationTest
 
     get act_it_out_version_path("b")
     assert_response :success
-    assert_select ".act-it-out.act-it-out-b[data-controller=act-it-out][data-act-it-out-version-value=b]"
-    assert_select ".version-badge", "Version B"
-    %w[ warmup read questions review ].each { |v| assert_select "section.view#view-#{v}" }
+    assert_select ".act-it-out.act-it-out-b"
+    # Her code runs as on her page: a full load, then aio's host.js and her
+    # app.js as plain scripts after her markup.
+    assert_select "meta[name=turbo-visit-control][content=reload]"
+    # Her audio/<key>.mp3 is the version's own folder in public/.
+    assert_select "base[href=?]", "/act_it_out/b/"
+    srcs = css_select("script[src]").reject { |s| s["type"] == "module" }.map { |s| s["src"] }
+    assert_equal 2, srcs.size, srcs.inspect
+    assert_match %r{/act_it_out/host}, srcs[0]
+    assert_match %r{/version_b/app}, srcs[1]
+  end
+
+  # Her stylesheet is hers exactly, :root and body rules and all, so it's
+  # loaded on its own version's page and nowhere else, and that page gets
+  # none of aio's other styles.
+  test "a version's page loads only her stylesheet for it, and aio's part" do
+    sign_in make_user(admin: true)
+    get act_it_out_version_path("a")
+    hrefs = css_select("link[rel=stylesheet]").map { |l| l["href"] }
+    assert hrefs.any? { |h| h.include?("/version_a/styles") }, hrefs.inspect
+    assert hrefs.any? { |h| h.include?("/act_it_out") && !h.include?("/version_") }, hrefs.inspect
+    assert_equal 2, hrefs.size, hrefs.inspect
+
+    get act_it_out_path
+    hrefs = css_select("link[rel=stylesheet]").map { |l| l["href"] }
+    assert hrefs.none? { |h| h.include?("/version_") }, hrefs.inspect
+    assert hrefs.any? { |h| h.include?("/cards") }, hrefs.inspect
   end
 
   test "membership is by the group's name, ignoring case" do
