@@ -1,0 +1,384 @@
+    <main class="app-shell">
+      <header class="topbar">
+        <div class="title-row">
+          <h1>The Three Little Pigs</h1>
+          <span class="version-badge">Version B</span>
+        </div>
+        <div class="page-timer-box" aria-label="Time on this page">
+          <span class="page-timer-icon" aria-hidden="true">⏱️</span>
+          <span id="page-timer">0:00</span>
+        </div>
+        <!-- No name field (IRB): files are identified only by Reader ID +
+             Session ID codes. Hidden inputs keep those codes. -->
+        <input id="student-name" type="hidden" value="">
+        <input id="reader-id" type="hidden" value="Reader 1">
+        <input id="session-id" type="hidden">
+      </header>
+
+      <nav class="tabs" aria-label="Pilot steps">
+        <button class="is-active" data-view="words">Warm-up</button>
+        <button data-view="listen">Listen First</button>
+        <button data-view="yourturn">Your Turn</button>
+        <button data-view="readagain">Read Again</button>
+        <button data-view="questions">Questions</button>
+        <button data-view="review">Review</button>
+      </nav>
+
+      <section class="view is-visible" id="words-view">
+        <div class="section-heading words-intro">
+          <h2 class="welcome-title">Welcome to Act it Out! 🎭 <span class="app-id">The Three Little Pigs <span class="version-badge">Version B</span></span></h2>
+          <div class="theater-controls">
+            <button class="word-listen banner-directions" aria-label="Hear the directions and the word">
+              <span aria-hidden="true">🔊</span><span class="ra-text">Tap to hear directions</span>
+            </button>
+          </div>
+          <p class="page-direction">Hear how a word sounds. Then say the word out loud.</p>
+          <div class="mic-check">
+            <div class="mic-meter" id="mic-meter" hidden aria-hidden="true"><span id="mic-meter-fill"></span></div>
+            <span class="mic-check-status" id="mic-check-status" aria-live="polite"></span>
+          </div>
+        </div>
+        <div class="word-carousel">
+          <article class="word-card is-current" data-word="straw">
+            <div class="word-pic word-pic-straw">
+              <svg viewBox="0 0 72 72" aria-hidden="true">
+                <rect x="6" y="6" width="60" height="60" rx="14" class="wp-bg"></rect>
+                <g class="wp-straw" stroke-linecap="round" fill="none" stroke-width="3.4">
+                  <path d="M22 60 C19 44 22 30 24 16"></path>
+                  <path d="M30 61 C29 44 30 28 31 14"></path>
+                  <path d="M38 60 C39 44 41 30 40 16"></path>
+                  <path d="M46 61 C48 45 46 31 43 18"></path>
+                  <path d="M52 59 C55 45 53 33 49 22"></path>
+                </g>
+                <rect x="18" y="46" width="38" height="9" rx="3" class="wp-band"></rect>
+              </svg>
+            </div>
+            <div class="word-body">
+              <span class="word-label">straw</span>
+            </div>
+          </article>
+
+          <article class="word-card" data-word="chimney">
+            <div class="word-pic word-pic-chimney">
+              <svg viewBox="0 0 72 72" aria-hidden="true">
+                <rect x="6" y="6" width="60" height="60" rx="14" class="wp-bg"></rect>
+                <g class="wp-smoke">
+                  <circle cx="37" cy="21" r="4"></circle>
+                  <circle cx="45" cy="16" r="5"></circle>
+                  <circle cx="35" cy="13" r="3.5"></circle>
+                </g>
+                <rect x="27" y="30" width="22" height="30" rx="2" class="wp-chimney-body"></rect>
+                <rect x="24" y="26" width="28" height="7" rx="2" class="wp-chimney-cap"></rect>
+                <g class="wp-chimney-lines">
+                  <line x1="27" y1="41" x2="49" y2="41"></line>
+                  <line x1="27" y1="51" x2="49" y2="51"></line>
+                  <line x1="38" y1="33" x2="38" y2="41"></line>
+                  <line x1="33" y1="41" x2="33" y2="51"></line>
+                  <line x1="43" y1="41" x2="43" y2="51"></line>
+                </g>
+              </svg>
+            </div>
+            <div class="word-body">
+              <span class="word-label">chimney</span>
+            </div>
+          </article>
+
+          <article class="word-card" data-word="strength">
+            <div class="word-pic word-pic-strength">
+              <svg viewBox="0 0 72 72" aria-hidden="true">
+                <rect x="6" y="6" width="60" height="60" rx="14" class="wp-bg"></rect>
+                <g class="wp-arm">
+                  <rect x="15" y="40" width="26" height="13" rx="6"></rect>
+                  <ellipse cx="35" cy="39" rx="11" ry="9"></ellipse>
+                  <rect x="40" y="17" width="13" height="27" rx="6"></rect>
+                  <circle cx="46" cy="18" r="8.5"></circle>
+                </g>
+              </svg>
+            </div>
+            <div class="word-body">
+              <span class="word-label">strength</span>
+            </div>
+          </article>
+
+          <article class="word-card" data-word="huff">
+            <div class="word-pic word-pic-huff">
+              <svg viewBox="0 0 72 72" aria-hidden="true">
+                <rect x="6" y="6" width="60" height="60" rx="14" class="wp-bg"></rect>
+                <circle cx="34" cy="40" r="17" class="wp-face"></circle>
+                <path class="wp-brow" d="M24 34 L32 37 M44 34 L36 37"></path>
+                <circle cx="29" cy="41" r="2.2" class="wp-eye"></circle>
+                <circle cx="39" cy="41" r="2.2" class="wp-eye"></circle>
+                <path class="wp-mouth" d="M28 49 C32 52 37 52 40 48"></path>
+                <path class="wp-air" d="M52 34 C58 33 60 37 56 39 M53 42 C60 42 61 46 56 47"></path>
+              </svg>
+            </div>
+            <div class="word-body">
+              <span class="word-label">huff</span>
+            </div>
+          </article>
+
+          <article class="word-card" data-word="patience">
+            <div class="word-pic word-pic-patience">
+              <svg viewBox="0 0 72 72" aria-hidden="true">
+                <rect x="6" y="6" width="60" height="60" rx="14" class="wp-bg"></rect>
+                <rect x="22" y="16" width="28" height="5" rx="2" class="wp-hg-cap"></rect>
+                <rect x="22" y="51" width="28" height="5" rx="2" class="wp-hg-cap"></rect>
+                <path class="wp-hg-glass" d="M26 21 H46 L36 36 Z"></path>
+                <path class="wp-hg-glass" d="M36 36 L46 51 H26 Z"></path>
+                <path class="wp-hg-sand" d="M30 24 H42 L36 33 Z"></path>
+                <path class="wp-hg-sand" d="M28 49 H44 L36 42 Z"></path>
+              </svg>
+            </div>
+            <div class="word-body">
+              <span class="word-label">patience</span>
+            </div>
+          </article>
+        </div>
+        <div class="words-progressbar" aria-hidden="true"><span id="words-progress-fill"></span></div>
+        <div class="words-nav" aria-label="Word practice navigation">
+          <button class="secondary-action" id="words-back" data-word-nav="prev" disabled>◀ Back</button>
+          <span id="words-progress">1 of 5</span>
+          <button class="primary-action" id="words-next" data-word-nav="next" data-theater-view="warmup">Next ▶</button>
+        </div>
+      </section>
+
+      <!-- Listen First: the whole story on one page, to follow along silently. -->
+      <section class="view" id="listen-view">
+        <div class="section-heading">
+          <h2>Listen First</h2>
+          <div class="theater-controls">
+            <button class="word-listen banner-directions" aria-label="Tap to listen to the story">
+              <span aria-hidden="true">🔊</span><span class="ra-text">Tap to listen to the story</span>
+            </button>
+          </div>
+          <p class="page-direction">Listen to the story first. Follow along silently. You'll read the story on the next screen.</p>
+        </div>
+        <section class="story-reader" data-scene-mount data-scene-static="1">
+          <div class="script-line-list" id="listen-text"></div>
+        </section>
+        <p class="listen-outro">🎉 Great job listening! Now it's your turn! Tap <strong>Next: Your Turn ▶</strong></p>
+        <div class="greenroom-nav" aria-label="Page navigation">
+          <span></span>
+          <button class="primary-action" data-view-target="yourturn">Next: Your Turn ▶</button>
+        </div>
+      </section>
+
+      <section class="view" id="yourturn-view">
+        <div class="section-heading read-first-heading">
+          <h2>Your Turn</h2>
+          <div class="theater-controls">
+            <button class="word-listen banner-directions" aria-label="Hear the directions">
+              <span aria-hidden="true">🔊</span><span class="ra-text">Tap to hear directions</span>
+            </button>
+          </div>
+          <p class="page-direction">Read the story out loud.</p>
+        </div>
+                <section class="story-reader">
+<div class="storybook-scene" aria-hidden="true">
+            <div class="sky"></div>
+            <div class="house straw-house">
+              <span class="window-pigs">
+                <svg class="win-pig" viewBox="0 0 48 60" aria-hidden="true">
+                  <path class="pig-shirt" d="M8 60 C8 44 15 38 24 38 C33 38 40 44 40 60 Z"></path>
+                  <path class="pig-ear" d="M11 15 L7 4 L21 12 Z"></path>
+                  <path class="pig-ear" d="M37 15 L41 4 L27 12 Z"></path>
+                  <ellipse class="pig-head" cx="24" cy="25" rx="17" ry="15"></ellipse>
+                  <ellipse class="pig-cheek" cx="11" cy="28" rx="4" ry="3"></ellipse>
+                  <ellipse class="pig-cheek" cx="37" cy="28" rx="4" ry="3"></ellipse>
+                  <circle class="pig-eye" cx="17" cy="21" r="2.7"></circle>
+                  <circle class="pig-eye" cx="31" cy="21" r="2.7"></circle>
+                  <circle class="pig-eye-hl" cx="18" cy="20" r="0.9"></circle>
+                  <circle class="pig-eye-hl" cx="32" cy="20" r="0.9"></circle>
+                  <ellipse class="pig-snout" cx="24" cy="30" rx="8.5" ry="5.5"></ellipse>
+                  <ellipse class="pig-nostril" cx="21" cy="30" rx="1.3" ry="2"></ellipse>
+                  <ellipse class="pig-nostril" cx="27" cy="30" rx="1.3" ry="2"></ellipse>
+                  <ellipse class="pig-arm" cx="13" cy="51" rx="5.5" ry="4.5"></ellipse>
+                  <ellipse class="pig-arm" cx="35" cy="51" rx="5.5" ry="4.5"></ellipse>
+                </svg>
+              </span>
+            </div>
+            <div class="house stick-house">
+              <span class="window-pigs">
+                <svg class="win-pig" viewBox="0 0 48 60" aria-hidden="true">
+                  <path class="pig-shirt" d="M8 60 C8 44 15 38 24 38 C33 38 40 44 40 60 Z"></path>
+                  <path class="pig-ear" d="M11 15 L7 4 L21 12 Z"></path>
+                  <path class="pig-ear" d="M37 15 L41 4 L27 12 Z"></path>
+                  <ellipse class="pig-head" cx="24" cy="25" rx="17" ry="15"></ellipse>
+                  <ellipse class="pig-cheek" cx="11" cy="28" rx="4" ry="3"></ellipse>
+                  <ellipse class="pig-cheek" cx="37" cy="28" rx="4" ry="3"></ellipse>
+                  <circle class="pig-eye" cx="17" cy="21" r="2.7"></circle>
+                  <circle class="pig-eye" cx="31" cy="21" r="2.7"></circle>
+                  <circle class="pig-eye-hl" cx="18" cy="20" r="0.9"></circle>
+                  <circle class="pig-eye-hl" cx="32" cy="20" r="0.9"></circle>
+                  <ellipse class="pig-snout" cx="24" cy="30" rx="8.5" ry="5.5"></ellipse>
+                  <ellipse class="pig-nostril" cx="21" cy="30" rx="1.3" ry="2"></ellipse>
+                  <ellipse class="pig-nostril" cx="27" cy="30" rx="1.3" ry="2"></ellipse>
+                  <ellipse class="pig-arm" cx="13" cy="51" rx="5.5" ry="4.5"></ellipse>
+                  <ellipse class="pig-arm" cx="35" cy="51" rx="5.5" ry="4.5"></ellipse>
+                </svg>
+              </span>
+            </div>
+            <div class="house brick-house">
+              <span class="window-pigs">
+                <svg class="win-pig" viewBox="0 0 48 60" aria-hidden="true">
+                  <path class="pig-shirt" d="M8 60 C8 44 15 38 24 38 C33 38 40 44 40 60 Z"></path>
+                  <path class="pig-ear" d="M11 15 L7 4 L21 12 Z"></path>
+                  <path class="pig-ear" d="M37 15 L41 4 L27 12 Z"></path>
+                  <ellipse class="pig-head" cx="24" cy="25" rx="17" ry="15"></ellipse>
+                  <ellipse class="pig-cheek" cx="11" cy="28" rx="4" ry="3"></ellipse>
+                  <ellipse class="pig-cheek" cx="37" cy="28" rx="4" ry="3"></ellipse>
+                  <circle class="pig-eye" cx="17" cy="21" r="2.7"></circle>
+                  <circle class="pig-eye" cx="31" cy="21" r="2.7"></circle>
+                  <circle class="pig-eye-hl" cx="18" cy="20" r="0.9"></circle>
+                  <circle class="pig-eye-hl" cx="32" cy="20" r="0.9"></circle>
+                  <ellipse class="pig-snout" cx="24" cy="30" rx="8.5" ry="5.5"></ellipse>
+                  <ellipse class="pig-nostril" cx="21" cy="30" rx="1.3" ry="2"></ellipse>
+                  <ellipse class="pig-nostril" cx="27" cy="30" rx="1.3" ry="2"></ellipse>
+                  <ellipse class="pig-arm" cx="13" cy="51" rx="5.5" ry="4.5"></ellipse>
+                  <ellipse class="pig-arm" cx="35" cy="51" rx="5.5" ry="4.5"></ellipse>
+                </svg>
+              </span>
+              <i class="chimney" aria-hidden="true"></i>
+            </div>
+            <svg class="wolf-illustration blowing-wolf" viewBox="0 0 340 180" role="img" aria-label="Big bad wolf blowing">
+              <path class="wolf-tail-shape" d="M54 92 C12 89 4 44 34 22 C60 36 58 71 39 73 C69 83 86 71 102 55 C111 76 96 99 54 92 Z"></path>
+              <path class="wolf-body-shape" d="M82 100 C96 56 153 38 200 61 C222 72 231 97 213 118 C191 145 131 143 93 124 C78 116 76 109 82 100 Z"></path>
+              <path class="wolf-back-fur" d="M104 72 L113 55 L122 73 L135 53 L143 76 L157 57 L163 80"></path>
+              <path class="wolf-belly" d="M102 114 C137 132 177 132 207 112"></path>
+              <path class="wolf-ribs" d="M126 82 C116 96 111 110 112 124 M145 76 C135 93 132 111 136 128 M166 76 C157 95 157 113 164 128"></path>
+              <path class="wolf-head-shape" d="M199 59 C214 31 255 27 273 54 C288 57 303 70 305 88 C293 98 271 100 251 92 C239 113 210 110 194 91 C183 77 187 64 199 59 Z"></path>
+              <path class="wolf-jaw" d="M243 86 C247 108 275 116 300 106 C307 103 307 93 300 90 C285 100 261 99 249 82 Z"></path>
+              <path class="wolf-ear wolf-ear-one" d="M213 54 L221 24 L237 58 Z"></path>
+              <path class="wolf-ear wolf-ear-two" d="M249 55 L270 29 L269 67 Z"></path>
+              <path class="wolf-ear-inner wolf-ear-inner-one" d="M220 52 L224 36 L232 55 Z"></path>
+              <path class="wolf-ear-inner wolf-ear-inner-two" d="M254 55 L264 42 L264 63 Z"></path>
+              <path class="wolf-snout" d="M252 72 C271 61 295 68 305 87 C292 99 265 96 251 86 C244 81 245 76 252 72 Z"></path>
+              <path class="wolf-mouth-line" d="M250 88 C266 96 286 97 301 88"></path>
+              <path class="wolf-teeth" d="M289 90 l4 8 l4.5 -7 Z"></path>
+              <path class="wolf-teeth" d="M275 91 l3.5 6 l4 -6 Z"></path>
+              <ellipse class="wolf-nose" cx="300" cy="83" rx="10" ry="9"></ellipse>
+              <ellipse class="wolf-eye-white" cx="234" cy="64" rx="10.5" ry="12.5"></ellipse>
+              <circle class="wolf-eye" cx="238" cy="66" r="4.4"></circle>
+              <circle class="wolf-eye-shine" cx="240" cy="63.5" r="1.6"></circle>
+              <path class="wolf-brow" d="M221 54 C231 47 243 49 250 57"></path>
+              <path class="wolf-arm-left" d="M114 101 C96 119 78 126 57 130"></path>
+              <path class="wolf-arm-right" d="M190 98 C166 107 142 117 120 137"></path>
+              <path class="wolf-hand" d="M50 129 C58 119 70 123 68 134 C61 139 54 137 50 129 Z"></path>
+              <path class="wolf-hand" d="M113 139 C120 128 133 132 130 143 C123 149 116 147 113 139 Z"></path>
+              <path class="wolf-leg wolf-leg-one" d="M112 124 C96 139 88 153 79 170"></path>
+              <path class="wolf-leg wolf-leg-two" d="M178 124 C194 140 209 151 229 163"></path>
+              <path class="wolf-paw" d="M72 169 C83 160 95 164 94 174 C83 180 75 177 72 169 Z"></path>
+              <path class="wolf-paw" d="M225 160 C240 158 251 164 248 174 C235 177 226 171 225 160 Z"></path>
+              <path class="wolf-whiskers" d="M276 78 L316 63 M277 86 L321 86 M274 94 L313 107"></path>
+              <path class="breath-line" d="M306 82 C317 74 326 74 336 80"></path>
+              <path class="breath-line" d="M306 88 C318 89 327 93 337 101"></path>
+              <g class="breath-cloud">
+                <circle cx="314" cy="76" r="15"></circle>
+                <circle cx="333" cy="70" r="18"></circle>
+                <circle cx="351" cy="84" r="16"></circle>
+                <circle cx="333" cy="96" r="19"></circle>
+                <circle cx="313" cy="96" r="14"></circle>
+              </g>
+            </svg>
+            <div class="wolf-gust" aria-hidden="true">
+              <span></span>
+              <span></span>
+              <span></span>
+              <span></span>
+            </div>
+          </div>
+          <div class="script-line-list" id="yourturn-text"></div>
+        </section>
+        <div class="words-progressbar" aria-hidden="true"><span id="yourturn-progress-fill"></span></div>
+        <div class="greenroom-nav" aria-label="Story page navigation">
+          <button class="secondary-action" data-story-nav="prev">◀ Back</button>
+          <span id="yourturn-progress">1 of 4</span>
+          <button class="primary-action" data-story-nav="next">Next ▶</button>
+        </div>
+      </section>
+
+      <!-- Read Again: a duplicate of Your Turn with its own recording. The
+           storybook scene is cloned from Your Turn by app.js on load. -->
+      <section class="view" id="readagain-view">
+        <div class="section-heading read-first-heading">
+          <h2>Read Again</h2>
+          <div class="theater-controls">
+            <button class="word-listen banner-directions" aria-label="Hear the directions">
+              <span aria-hidden="true">🔊</span><span class="ra-text">Tap to hear directions</span>
+            </button>
+          </div>
+          <p class="page-direction">I like how you read the story! Let us read the story out loud again!</p>
+        </div>
+                <section class="story-reader" data-scene-mount>
+          <div class="script-line-list" id="readagain-text"></div>
+        </section>
+        <div class="words-progressbar" aria-hidden="true"><span id="readagain-progress-fill"></span></div>
+        <div class="greenroom-nav" aria-label="Story page navigation">
+          <button class="secondary-action" data-story-nav="prev">◀ Back</button>
+          <span id="readagain-progress">1 of 4</span>
+          <button class="primary-action" data-story-nav="next">Next ▶</button>
+        </div>
+      </section>
+
+      <section class="view" id="questions-view">
+        <div class="section-heading">
+          <h2>Answer some questions</h2>
+          <div class="theater-controls">
+            <button class="word-listen banner-directions" aria-label="Hear the directions and the question">
+              <span aria-hidden="true">🔊</span><span class="ra-text">Tap to hear directions</span>
+            </button>
+          </div>
+        </div>
+        <div class="question-list" id="question-list"></div>
+        <div class="words-progressbar" aria-hidden="true"><span id="questions-progress-fill"></span></div>
+        <div class="questions-nav" aria-label="Question navigation">
+          <button class="secondary-action" id="questions-prev" data-question-nav="prev" disabled>◀ Back</button>
+          <span id="questions-progress">1 of 10</span>
+          <button class="primary-action" id="questions-next" data-question-nav="next">Next ▶</button>
+        </div>
+        <div class="bottom-actions" id="questions-bottom-actions" hidden>
+          <button class="secondary-action" data-start-over>🧒 Next Child</button>
+          <button class="primary-action" data-view-target="review">Review Recordings (Teacher)</button>
+        </div>
+      </section>
+
+      <section class="view" id="review-view">
+        <div class="section-heading">
+          <p class="eyebrow">My Recordings</p>
+          <h2>Listen & Save</h2>
+          <p>Listen to each recording. Your teacher can save the files before closing the tab.</p>
+        </div>
+        <div class="summary-strip">
+          <article>
+            <strong id="recording-count">0</strong>
+            <span>recordings complete</span>
+          </article>
+          <article>
+            <strong id="missing-count">0</strong>
+            <span>still missing</span>
+          </article>
+          <article>
+            <strong id="total-duration">0:00</strong>
+            <span>recorded time</span>
+          </article>
+        </div>
+        <div class="proctor-note" role="note">
+          <strong>How to play a recording 🎧</strong>
+          <ul>
+            <li>Right here: tap <strong>Play</strong> or <strong>🎧 Hear</strong> on any recording below.</li>
+          </ul>
+        </div>
+        <div class="download-panel">
+          <button class="secondary-action" id="start-new">Exit &amp; Start Next Child</button>
+          <p>Recordings autosave on this device, so a refresh won't lose them. “Exit &amp; Start Next Child” clears this device for the next child.</p>
+        </div>
+        <div class="recording-grid" id="review-list"></div>
+      </section>
+
+      <footer class="app-license" role="contentinfo">
+        <p>Act it Out! · Copyright © 2026 U-GAIN Reading ·
+          <a href="https://github.com/digital-promise/ugain-readers-theater" target="_blank" rel="noopener">Source code</a> ·
+          Licensed under <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">AGPL-3.0</a></p>
+      </footer>
+    </main>
+
