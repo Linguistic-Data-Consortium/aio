@@ -58,6 +58,3 @@
 # creates it, and config/master.key with it, on a fresh clone.
 /config/credentials.yml.enc
 
-
-# JavaScript packages, from package.json: bin/setup installs them.
-/node_modules

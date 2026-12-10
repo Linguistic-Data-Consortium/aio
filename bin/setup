@@ -15,14 +15,6 @@ FileUtils.chdir APP_ROOT do
   puts "== Installing dependencies =="
   system("bundle check") || system!("bundle install")
 
-  # JavaScript packages, for tooling only (package.json): the app itself uses
-  # importmap. Skipped, with a note, where there's no npm.
-  if system("npm", "--version", out: File::NULL, err: File::NULL)
-    system! "npm install"
-  else
-    puts "npm not found: skipping package.json (needed only for script/act_it_out)"
-  end
-
   # puts "\n== Copying sample files =="
   # unless File.exist?("config/database.yml")
   #   FileUtils.cp "config/database.yml.sample", "config/database.yml"

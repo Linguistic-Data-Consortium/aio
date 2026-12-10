@@ -1,21 +1,20 @@
 <% content_for :title, "Act it Out — Version B" %>
 <%#
   Act it Out, Version B: aio's part of the page. Everything inside the
-  wrapper is Xin Wei's, copied exactly (script/act_it_out/README.md), so each can be
-  diffed with hers:
+  wrapper is Xin Wei's, brought in from her own repository with the parts aio
+  handles itself left out, and kept here since:
 
-    _version_b_body.html.erb              her index.html's <body>   (html.js)
-    vendor/act_it_out/version_b/styles.css  her styles.css            (copied whole)
-    vendor/act_it_out/version_b/app.js      her app.js                (js.js)
-    public/act_it_out/b/audio/              her audio/                (copied whole)
+    _version_b_body.html.erb              her index.html's <body>
+    vendor/act_it_out/version_b/styles.css  her styles.css
+    vendor/act_it_out/version_b/app.js      her app.js
+    public/act_it_out/b/audio/              her audio/
 
   Her app.js runs as it did on her page: a plain script, after her markup,
   run once when the page loads. So every visit to this page is a full page
   load (turbo-visit-control), and leaving it is one too (its stylesheets
   differ from every other page's), so her listeners and timers end with it.
   Before it, aio's host.js defines the functions her code calls for the parts
-  aio handles itself. Change her parts by copying hers in again; change aio's
-  here.
+  aio handles itself.
 %>
 <% content_for :head do %>
   <meta name="turbo-visit-control" content="reload">

@@ -34,37 +34,7 @@ class ActItOutTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
-  # Her copies aren't in aio's repository, so a fresh clone has none until
-  # script/act_it_out/import.sh makes them.
-  test "a version whose copies aren't there says how to import them" do
-    sign_in make_user(admin: true)
-    with_missing_copies([ "vendor/act_it_out/version_a/app.js" ]) do
-      get act_it_out_version_path("a")
-    end
-    assert_response :success
-    assert_match "Not set up yet", response.body
-    assert_match "vendor/act_it_out/version_a/app.js", response.body
-    assert_match "script/act_it_out/import.sh", response.body
-    assert_select ".act-it-out", count: 0
-  end
-
-  # ActItOutController.missing_copies answers `missing` for the block.
-  def with_missing_copies(missing)
-    original = ActItOutController.method(:missing_copies)
-    ActItOutController.define_singleton_method(:missing_copies) { |_v| missing }
-    yield
-  ensure
-    ActItOutController.define_singleton_method(:missing_copies, original)
-  end
-
-  # The version's page itself, where this checkout has the copies.
-  def skip_unless_imported(v)
-    missing = ActItOutController.missing_copies(v)
-    skip "no copies of Version #{v.upcase} here: run script/act_it_out/import.sh" if missing.any?
-  end
-
   test "a version's page runs her code as her page did" do
-    skip_unless_imported("b")
     sign_in make_user(admin: true)
     get act_it_out_version_path("b")
     assert_select ".act-it-out.act-it-out-b"
@@ -83,7 +53,6 @@ class ActItOutTest < ActionDispatch::IntegrationTest
   # loaded on its own version's page and nowhere else, and that page gets
   # none of aio's other styles.
   test "a version's page loads only her stylesheet for it, and aio's part" do
-    skip_unless_imported("a")
     sign_in make_user(admin: true)
     get act_it_out_version_path("a")
     hrefs = css_select("link[rel=stylesheet]").map { |l| l["href"] }

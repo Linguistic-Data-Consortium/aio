@@ -1,9 +1,8 @@
 /*
   Act it Out: aio's own part of the tool's styles.
 
-  The tool's styles are Xin Wei's, copied exactly: vendor/act_it_out/
-  version_<v>/styles.css is her version folder's styles.css, as it is
-  (script/act_it_out/README.md). A version's page loads only its own copy and this
+  The tool's styles are Xin Wei's: vendor/act_it_out/version_<v>/styles.css
+  is her version's styles.css. A version's page loads only its own and this
   file (ActItOutController#show), not the rest of aio's styles; her :root and
   body rules belong to that page.
 

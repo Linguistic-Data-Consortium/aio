@@ -3,14 +3,11 @@
 // (vendor/act_it_out/version_<v>/app.js), so these functions are globals her
 // code calls, as her own were.
 //
-// Her copy leaves out the parts the host handles itself (recording, the mic
+// Her code here leaves out the parts aio handles itself (recording, the mic
 // check, the event log, autosave, downloads, the review list, the start
-// screen; script/act_it_out/selection.js). What she kept still calls a few
-// functions from those parts, and these are aio's versions of them. For now
-// they do nothing: each comes to life when aio takes on that part.
-//
-// script/act_it_out/js.js checks that, with these, every name her kept code
-// uses is declared.
+// screen). What she kept still calls a few functions from those parts, and
+// these are aio's versions of them. For now they do nothing: each comes to
+// life when aio takes on that part.
 
 // The event log (her logEvent kept an array, exported as a CSV).
 function logEvent(type, detail) {}
