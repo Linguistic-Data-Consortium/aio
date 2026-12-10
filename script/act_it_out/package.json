@@ -1,9 +1,0 @@
-{
-  "name": "act-it-out-copy",
-  "private": true,
-  "description": "Copies Xin Wei's Act it Out code into aio exactly. See README.md.",
-  "type": "module",
-  "dependencies": {
-    "acorn": "^8.16.0"
-  }
-}

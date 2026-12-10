@@ -9,6 +9,10 @@ bin/setup
 bin/rails server
 ```
 
+`bin/setup` installs the gems and, where there's npm, the JavaScript packages
+in `package.json`. Those are tooling only (`acorn`, for the Act it Out import
+below); the app itself uses importmap and needs no build.
+
 Ruby is pinned in `.ruby-version`, which is the authority; the Dockerfile's
 `ARG RUBY_VERSION` matches it and both must move together.
 
@@ -93,6 +97,21 @@ Everyone after that is invited.
 There is one role, admin, plus groups: named sets of users that admins create
 and fill from **Groups**. Anyone who is not an admin and in no group is a basic
 user.
+
+## Act it Out
+
+The Act it Out pages (`/act_it_out`, for admins and the Act It Out Test group)
+run Xin Wei's reading pilot, copied in from her own repository. The copies
+aren't in this repository: a version's page says it isn't set up until you
+make them. `script/act_it_out/README.md` says how. In short, after
+`bin/setup`, and with the paths at the top of `script/act_it_out/import.sh`
+set to her version folders:
+
+```
+sh script/act_it_out/import.sh
+```
+
+Commit the copies in your clone if a deploy should have them.
 
 ## Tests
 

@@ -26,21 +26,24 @@ Committing them is how a deploy gets them: Kamal builds the image from a clean
 git checkout, so a deployed site has the copies only if they're committed.
 Without them, a version's page says it isn't set up yet and how to fix that.
 
-You need Node 18 or later, or Bun, and a checkout of her repository. `js.js`
-parses her code, so install its one package first:
-
-```bash
-(cd script/act_it_out && npm install)
-```
+You need Node 18 or later, or Bun, and a checkout of her repository.
 
 ## All at once: `import.sh`
 
-Set the two paths at the top of each half, `A=` and `B=`, to her version
-folders, then run it from aio's top directory:
+From aio's top directory:
 
-```bash
-sh script/act_it_out/import.sh
-```
+1. Run `bin/setup`, if you haven't. As well as the gems, it installs aio's
+   JavaScript packages (`package.json`, at the top), which include `acorn`:
+   `js.js` uses it to parse her code.
+
+2. Set the two paths at the top of each half of `import.sh`, `A=` and `B=`, to
+   her version folders.
+
+3. Run it:
+
+   ```bash
+   sh script/act_it_out/import.sh
+   ```
 
 It runs the steps below for both versions, writing the copies over what's
 there, and creates the folders they go in. It carries on past a step that
@@ -53,7 +56,7 @@ Version B, `version_b_treatment_turn_taking` and `b`.
 
 Point it at one version's folder and it prints her `index.html`'s `<body>`, the lines between `<body>` and
 `</body>`, **exactly as she has them**: every line printed is one of hers,
-byte for byte, in her order. It needs no `npm install`.
+byte for byte, in her order. It needs no packages.
 
 ```bash
 node script/act_it_out/html.js ~/github/act_it_out/version_a_control_solo_reading > /tmp/version_a_body.html.erb
@@ -148,8 +151,8 @@ keep playing it. A new name avoids that.
 
 The same for her `app.js`. Every line it prints is one of hers, byte for byte,
 in her order; it leaves out only whole lines, so a diff with hers is nothing
-but deletions. Unlike `html.js` it parses her code, so it needs
-`npm install` here first.
+but deletions. Unlike `html.js` it parses her code, with `acorn`, which
+`bin/setup` installs.
 
 ```bash
 node script/act_it_out/js.js ~/github/act_it_out/version_a_control_solo_reading > /tmp/version_a_app.js

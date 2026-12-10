@@ -1,0 +1,9 @@
+{
+  "name": "aio",
+  "private": true,
+  "type": "module",
+  "description": "aio's JavaScript tooling: acorn, for script/act_it_out/js.js. The app itself uses importmap and needs none of this. bin/setup installs it.",
+  "devDependencies": {
+    "acorn": "^8.16.0"
+  }
+}
