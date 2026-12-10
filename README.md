@@ -1,7 +1,6 @@
 # aio
 
-A small Rails 8 application: accounts, sign-in, and one account page. It has no
-annotation dashboard and none of the project/task tables that go with one.
+A small Rails 8 application: accounts, sign-in, and one account page.
 
 ## Running it
 
