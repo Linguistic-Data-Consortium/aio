@@ -34,8 +34,8 @@ class ActItOutTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
-  # Her copies are committed, but can be deleted (to import again, say), and
-  # then the page says how to make them.
+  # Her copies aren't in aio's repository, so a fresh clone has none until
+  # script/act_it_out/import.sh makes them.
   test "a version whose copies aren't there says how to import them" do
     sign_in make_user(admin: true)
     with_missing_copies([ "vendor/act_it_out/version_a/app.js" ]) do

@@ -20,6 +20,12 @@ The two scripts leave out only whole lines, the parts the host app handles
 itself (see the end), so a diff with hers is nothing but deletions. They write
 nothing into aio: each prints its copy, for you to look over and put in place.
 
+**The copies are never committed to aio's repository.** Whoever clones it runs
+the import, and then decides whether to commit the copies in their own clone.
+Committing them is how a deploy gets them: Kamal builds the image from a clean
+git checkout, so a deployed site has the copies only if they're committed.
+Without them, a version's page says it isn't set up yet and how to fix that.
+
 You need Node 18 or later, or Bun, and a checkout of her repository. `js.js`
 parses her code, so install its one package first:
 

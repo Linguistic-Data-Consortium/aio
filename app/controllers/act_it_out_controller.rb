@@ -20,8 +20,9 @@ class ActItOutController < ApplicationController
   # with the code and styles both share.
   def show
     v = params[:version]
-    # Her copies are made by script/act_it_out/import.sh and committed. If
-    # they're missing (deleted, say, to import again), say so rather than fail.
+    # Her copies aren't in aio's repository: whoever installs it makes them
+    # with script/act_it_out/import.sh, and commits them in theirs if they
+    # want. Until they're there, say so rather than fail.
     @missing = self.class.missing_copies(v)
     return render(:not_imported) if @missing.any?
 
