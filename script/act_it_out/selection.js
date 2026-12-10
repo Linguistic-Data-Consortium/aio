@@ -124,15 +124,22 @@ export const CUTS = [
   <button class="reset-recordings" id="reset-recordings">↺ Reset all recordings (teacher)</button>
 </div>`,
     to: '' },
-  { name: "bindClicks: the review page's download and reset buttons' listeners",
+  // One cut per listener, so each goes whether or not the others are still
+  // there: her source has since dropped the download buttons, and a single cut
+  // of all three lines then left the reset listener behind, referring to
+  // resetButton, which is left out.
+  { name: "bindClicks: the session CSV download button's listener",
     file: 'app', in: 'bindClicks',
-    from: `
-  downloadMetadata.addEventListener("click", downloadCsv);
-  if (downloadAllButton) downloadAllButton.addEventListener("click", downloadAll);
-  if (startNewButton) startNewButton.addEventListener("click", startNewSession);
-  if (resetButton) resetButton.addEventListener("click", resetAllRecordings);`,
-    to: `
-  if (startNewButton) startNewButton.addEventListener("click", startNewSession);` },
+    from: `  downloadMetadata.addEventListener("click", downloadCsv);`,
+    to: '' },
+  { name: "bindClicks: the Download All button's listener",
+    file: 'app', in: 'bindClicks',
+    from: `  if (downloadAllButton) downloadAllButton.addEventListener("click", downloadAll);`,
+    to: '' },
+  { name: "bindClicks: the teacher's reset button's listener; resetting recordings is the host's",
+    file: 'app', in: 'bindClicks',
+    from: `  if (resetButton) resetButton.addEventListener("click", resetAllRecordings);`,
+    to: '' },
   { name: "the word card's record button handler; word cards have none",
     file: 'app',
     from: `

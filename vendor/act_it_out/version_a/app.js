@@ -559,7 +559,6 @@ function bindClicks() {
   });
 
   if (startNewButton) startNewButton.addEventListener("click", startNewSession);
-  if (resetButton) resetButton.addEventListener("click", resetAllRecordings);
 }
 
 function setReadAloudState(on) {
