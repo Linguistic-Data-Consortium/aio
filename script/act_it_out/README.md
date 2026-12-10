@@ -29,23 +29,16 @@ parses her code, so install its one package first:
 
 ## All at once: `import.sh`
 
-Run it from aio's top directory:
+Set the two paths at the top of each half, `A=` and `B=`, to her version
+folders, then run it from aio's top directory:
 
 ```bash
 sh script/act_it_out/import.sh
 ```
 
-It finds her two version folders through `ACT_IT_OUT_A` and `ACT_IT_OUT_B`, or,
-when those aren't set, at `~/github/act_it_out/version_a_control_solo_reading`
-and `~/github/act_it_out/version_b_treatment_turn_taking`. For a checkout
-elsewhere:
-
-```bash
-ACT_IT_OUT_A=path/to/version_a_control_solo_reading ACT_IT_OUT_B=path/to/version_b_treatment_turn_taking sh script/act_it_out/import.sh
-```
-
-It runs the steps below for both versions, replacing the copies that are
-there, and stops at the first that fails.
+It runs the steps below for both versions, writing the copies over what's
+there, and creates the folders they go in. It carries on past a step that
+fails, so read what it prints.
 
 The sections below are the same steps one at a time, for Version A. For
 Version B, `version_b_treatment_turn_taking` and `b`.

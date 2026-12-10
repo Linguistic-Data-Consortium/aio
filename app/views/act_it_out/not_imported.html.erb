@@ -1,0 +1,31 @@
+<% content_for :title, "Act it Out — not set up yet" %>
+<div class="card-page warm">
+  <div class="card-page-inner">
+    <div class="panel">
+      <h1>Not set up yet</h1>
+      <p class="subtitle">Act it Out, Version <%= params[:version].upcase %></p>
+      <p>
+        This installation is missing its copy of Xin Wei's Act it Out. The
+        repository has one; if it's been deleted, make it again from a checkout
+        of hers.
+      </p>
+      <p>Missing:</p>
+      <ul class="missing">
+        <% @missing.each do |m| %><li><code><%= m %></code></li><% end %>
+      </ul>
+      <p>
+        From the app's top directory, with the paths at the top of the script
+        set to her version folders:
+      </p>
+      <pre><code>(cd script/act_it_out &amp;&amp; npm install)
+sh script/act_it_out/import.sh</code></pre>
+      <p>
+        Then reload this page. If it still lists files the import made, restart
+        the server. <code>script/act_it_out/README.md</code> has the details.
+      </p>
+      <div class="links">
+        <p><%= link_to "← The versions", act_it_out_path %></p>
+      </div>
+    </div>
+  </div>
+</div>

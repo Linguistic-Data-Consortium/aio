@@ -19,11 +19,37 @@ class ActItOutController < ApplicationController
   # A version of the tool: its own page (act_it_out/version_a, version_b),
   # with the code and styles both share.
   def show
+    v = params[:version]
+    # Her copies are made by script/act_it_out/import.sh and committed. If
+    # they're missing (deleted, say, to import again), say so rather than fail.
+    @missing = self.class.missing_copies(v)
+    return render(:not_imported) if @missing.any?
+
     # Only her stylesheet for this version, exactly as she wrote it, and
     # aio's own part: not the rest of aio's styles, which would reach into
     # her markup, nor hers anywhere else.
-    @stylesheets = [ "version_#{params[:version]}/styles", "act_it_out" ]
-    render "version_#{params[:version]}"
+    @stylesheets = [ "version_#{v}/styles", "act_it_out" ]
+    render "version_#{v}"
+  end
+
+  # What of a version's copies of her files this installation lacks: none
+  # once script/act_it_out/import.sh has made them. A copy on disk that the
+  # assets can't find yet means the server started before vendor/act_it_out
+  # existed, and needs a restart. Her audio isn't here: without it, her code
+  # uses the browser's voice.
+  def self.missing_copies(v)
+    missing = []
+    partial = "app/views/act_it_out/_version_#{v}_body.html.erb"
+    missing << partial unless Rails.root.join(partial).exist?
+    %w[ styles.css app.js ].each do |file|
+      path = "vendor/act_it_out/version_#{v}/#{file}"
+      if !Rails.root.join(path).exist?
+        missing << path
+      elsif !Rails.application.assets.load_path.find("version_#{v}/#{file}")
+        missing << "#{path} (there, but the server needs restarting to serve it)"
+      end
+    end
+    missing
   end
 
   private
