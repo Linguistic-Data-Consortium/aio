@@ -99,27 +99,6 @@ makes both:
 
 ## Act it Out
 
-The Act it Out pages (`/act_it_out`, for admins and the Act It Out Test group)
-run a reading pilot, The Three Little Pigs, in two versions. The pilot's code
-(AGPL-3.0, © U-GAIN Reading) is, for each version,
-`app/views/act_it_out/_version_<v>_body.html.erb`,
-`vendor/act_it_out/version_<v>/` (`styles.css`, `app.js`) and
-`public/act_it_out/<v>/audio/`. The parts aio handles itself (recording, the
-event log, saving, the review list) are aio's own, in `app/javascript/act_it_out/`.
-`app/views/act_it_out/version_<v>.html.erb` says how aio runs it.
-
-What a run records is kept in four tables. There's no child's name anywhere,
-for the IRB:
-
-- `reading_sessions`: one child's run through one version, from the start
-  screen to Next Child. It has the pilot's session code (`PIGS-<time>-<4 characters>`)
-  and the reader ID made from its last four characters, the version, the account
-  that ran it, and when it finished.
-- `takes`: each recording, by page and trial, with the pilot's file name and length.
-- `answers`: each answer given. A changed answer is a new row, and the latest
-  is the one that stands.
-- `reading_session_events`: the pilot's event log.
-
 ### Recording
 
 Recording is in `app/javascript/act_it_out/`, with the audio library it uses
@@ -160,3 +139,10 @@ only when `AUDIO_STORAGE` is `s3`.
 ```
 bin/rails test
 ```
+
+## Copyright and license
+
+Copyright © 2026 The Trustees of the University of Pennsylvania and Digital Promise.
+
+Licensed under the GNU Affero General Public License, version 3: see
+[LICENSE](LICENSE).
