@@ -107,45 +107,45 @@ makes both:
 ## Act it Out
 
 The Act it Out pages (`/act_it_out`, for admins and the Act It Out Test group)
-run Xin Wei's reading pilot, The Three Little Pigs, in two versions. Her code
-was brought in from her own repository, with the parts aio handles itself
-(recording, the event log, saving, downloads) left out, and is kept here now:
-for each version, `app/views/act_it_out/_version_<v>_body.html.erb`,
+run a reading pilot, The Three Little Pigs, in two versions. The pilot's code
+(AGPL-3.0, © U-GAIN Reading) is, for each version,
+`app/views/act_it_out/_version_<v>_body.html.erb`,
 `vendor/act_it_out/version_<v>/` (`styles.css`, `app.js`) and
-`public/act_it_out/<v>/audio/`. `app/views/act_it_out/version_<v>.html.erb` says
-how aio runs it.
+`public/act_it_out/<v>/audio/`. The parts aio handles itself (recording, the
+event log, saving, the review list) are aio's own, in `app/javascript/act_it_out/`.
+`app/views/act_it_out/version_<v>.html.erb` says how aio runs it.
 
 What a run records is kept in four tables. There's no child's name anywhere,
 for the IRB:
 
 - `reading_sessions`: one child's run through one version, from the start
-  screen to Next Child. It has her session code (`PIGS-<time>-<4 characters>`)
+  screen to Next Child. It has the pilot's session code (`PIGS-<time>-<4 characters>`)
   and the reader ID made from its last four characters, the version, the account
   that ran it, and when it finished.
-- `takes`: each recording, by page and trial, with her file name and length.
+- `takes`: each recording, by page and trial, with the pilot's file name and length.
 - `answers`: each answer given. A changed answer is a new row, and the latest
   is the one that stands.
-- `reading_session_events`: her event log.
+- `reading_session_events`: the pilot's event log.
 
 ### Recording
 
-Recording is ugain's, ported in `app/javascript/act_it_out/` with the parts of
-ugain's `ldcjs` library it uses in `app/javascript/lib/`. Her `app.js` is an ES
-module: it imports what aio provides (recording, the event log, answers, the
-review list) and exports what those use of hers.
+Recording is in `app/javascript/act_it_out/`, with the audio library it uses
+in `app/javascript/lib/`. The pilot's `app.js` is an ES module: it imports what aio
+provides (recording, the event log, answers, the review list) and exports what
+those use of it.
 
-Act it Out's JavaScript is built by Vite, as ugain's is (`vite_rails`,
-`config/vite.json`, `vite.config.ts`), with the packages `bun install` puts in
+Act it Out's JavaScript is built by Vite (`vite_rails`, `config/vite.json`,
+`vite.config.ts`), with the packages `bun install` puts in
 `node_modules`. Each version has an entry point,
 `app/javascript/entrypoints/act_it_out_<v>.js`, and in each, `act_it_out/app` is
-that version's copy of her code (`vite.config.ts` says how). In development
+that version's copy of the pilot's code (`vite.config.ts` says how). In development
 and tests Vite builds on demand; `bin/vite dev` rebuilds faster as you edit.
 The rest of the app stays on importmap. The Docker build installs Node and bun
 to build, and leaves both out of the final image.
 
 A take is recorded in the browser as a WAV. It's kept on the device, in
 IndexedDB, until the server has it, then forgotten; one left there by a reload
-is sent again. As in ugain, a page won't start recording while more than three
+is sent again. A page won't start recording while more than three
 takes are waiting, or while the device has under 100 MB free.
 
 What the server keeps of a take depends on `AUDIO_STORAGE`:
@@ -154,7 +154,7 @@ What the server keeps of a take depends on `AUDIO_STORAGE`:
 | --- | --- |
 | unset, or `none` (**the default**) | the take's record only. Its audio is temporary: in the tab's memory, and on the device only until the record is saved. |
 | `local` | the record and the audio, through Active Storage, on the server's disk under `storage/` (in a Kamal deploy, the same volume as the databases, so back it up) |
-| `s3` | the record, and the audio in S3, uploaded from the browser as ugain does, through Cognito |
+| `s3` | the record, and the audio in S3, uploaded from the browser with short-lived Cognito credentials |
 
 For `s3`, set `AUDIO_S3_BUCKET` (and optionally `AUDIO_S3_PREFIX`, by default
 `act_it_out/`), `COGNITO_POOL_ID`, `COGNITO_PROVIDER_NAME` and `AWS_REGION`, and
