@@ -1,0 +1,17 @@
+{
+  "all": {
+    "viteBinPath": "node_modules/.bin/vite",
+    "sourceCodeDir": "app/javascript",
+    "watchAdditionalPaths": ["../../vendor/act_it_out/**/*.js"]
+  },
+  "development": {
+    "autoBuild": true,
+    "publicOutputDir": "vite-dev",
+    "port": 3046
+  },
+  "test": {
+    "autoBuild": true,
+    "publicOutputDir": "vite-test",
+    "port": 3047
+  }
+}

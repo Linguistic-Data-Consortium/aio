@@ -16,6 +16,14 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+// What aio provides, in place of the parts it handles itself (recording, the
+// event log, saving answers, the review list): app/javascript/act_it_out/.
+import { logEvent } from "act_it_out/events";
+import { maybeAutoRecord, stopRecording, totalTakeCount, performStartNewSession } from "act_it_out/recording";
+import { persistMeta } from "act_it_out/answers";
+import { renderReview } from "act_it_out/review";
+import { stopWordRecording, stopMicCheck, renderTheater } from "act_it_out/stubs";
+
 // The Three Little Pigs story, split into 4 chunks (used by Listen First, Your
 // Turn, and Read Again). Each chunk is an array of paragraphs.
 const monologuePages = [
@@ -1131,3 +1139,10 @@ function startNewSession() {
   confirmClearThen(performStartNewSession);
 }
 
+// What aio's code uses of this file: app/javascript/act_it_out/.
+export {
+  active, currentView, showView, makeFilename, unitPromptFor, PAGE_REC,
+  updateRecordingIndicator, flagRecordingProblem, clearRecordingProblem,
+  readerId, sessionId, answers, renderQuestions, openDB,
+  formatTime, UNIT_IDS, UNIT_LABELS, questions, LIKERT_FACES
+};

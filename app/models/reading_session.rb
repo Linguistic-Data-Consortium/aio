@@ -36,6 +36,20 @@ class ReadingSession < ApplicationRecord
     answers.order(:id).each_with_object({}) { |a, h| h[a.question] = a.value }
   end
 
+  # What a version's page needs to carry on (app/javascript/act_it_out/server.js):
+  # the reading session, its takes, and its answers in the order given. A
+  # take's url is where its audio plays from, where audio is kept here.
+  def for_page(url_for_audio: ->(_take) { nil })
+    {
+      id: id, session_code: session_code, reader_id: reader_id, created_at: created_at,
+      takes: takes.order(:id).with_attached_audio.map { |t|
+        { page: t.page, trial: t.trial, filename: t.filename, duration: t.duration, recorded_at: t.recorded_at,
+          s3_key: t.s3_key, url: (url_for_audio.call(t) if t.audio.attached?) }
+      },
+      answers: answers.order(:id).map { |a| { question: a.question, value: a.value } }
+    }
+  end
+
   private
     def set_reader_id
       self.reader_id = session_code.to_s.split("-").last if reader_id.blank? && session_code.present?

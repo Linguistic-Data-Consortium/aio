@@ -38,15 +38,16 @@ class ActItOutTest < ActionDispatch::IntegrationTest
     sign_in make_user(admin: true)
     get act_it_out_version_path("b")
     assert_select ".act-it-out.act-it-out-b"
-    # Her code runs as on her page: a full load, then aio's host.js and her
-    # app.js as plain scripts after her markup.
+    # A full load each visit; her app.js built by Vite into this version's
+    # entry point, act_it_out_b.
     assert_select "meta[name=turbo-visit-control][content=reload]"
+    srcs = css_select("script[type=module][src]").map { |s| s["src"] }
+    assert srcs.any? { |src| src.include?("act_it_out_b") }, srcs.inspect
     # Her audio/<key>.mp3 is the version's own folder in public/.
     assert_select "base[href=?]", "/act_it_out/b/"
-    srcs = css_select("script[src]").reject { |s| s["type"] == "module" }.map { |s| s["src"] }
-    assert_equal 2, srcs.size, srcs.inspect
-    assert_match %r{/act_it_out/host}, srcs[0]
-    assert_match %r{/version_b/app}, srcs[1]
+    # What aio's modules read: the version, and audio kept nowhere by default.
+    assert_select ".act-it-out[data-version=b][data-audio-storage=none]"
+    assert_select "meta[name=s3-available][content=false]"
   end
 
   # Her stylesheet is hers exactly, :root and body rules and all, so it's

@@ -25,12 +25,30 @@ module Aio
     # while sending it, because only the password reset consults the flag.
     config.x.mail_enabled = ENV["MAIL_ENABLED"] == "true"
 
-    # Whether Act it Out keeps the children's recordings. Off by default: a
-    # take is recorded (its page, trial, length and file name) but its audio
-    # is not stored anywhere. Set STORE_AUDIO=true to keep the audio, through
-    # Active Storage, on the server's disk (storage/) unless config/storage.yml
-    # and active_storage.service say otherwise. See Take.
-    config.x.store_audio = ENV["STORE_AUDIO"] == "true"
+    # Where Act it Out keeps the children's recordings, from AUDIO_STORAGE:
+    #
+    #   none (the default)  nowhere. A take's record (its page, trial, length
+    #                       and file name) is saved; its audio stays in the
+    #                       browser only until then, and in the tab's memory.
+    #   local               with the record, through Active Storage, on the
+    #                       server's disk (storage/) unless config/storage.yml
+    #                       and active_storage.service say otherwise.
+    #   s3                  from the browser straight to S3, as ugain does, with
+    #                       a Cognito token from POST /token: needs
+    #                       AUDIO_S3_BUCKET, COGNITO_POOL_ID, COGNITO_PROVIDER_NAME
+    #                       and AWS_REGION. AUDIO_S3_PREFIX goes before each file
+    #                       name in the bucket.
+    #
+    # See Take and app/javascript/act_it_out/recording.js.
+    AUDIO_STORAGES = %w[ none local s3 ].freeze
+    config.x.audio_storage = ENV.fetch("AUDIO_STORAGE", "none").presence || "none"
+    unless AUDIO_STORAGES.include?(config.x.audio_storage)
+      raise ArgumentError, "AUDIO_STORAGE must be one of #{AUDIO_STORAGES.join(', ')}, not #{config.x.audio_storage.inspect}"
+    end
+    config.x.audio_s3_bucket = ENV["AUDIO_S3_BUCKET"].presence
+    config.x.audio_s3_prefix = ENV.fetch("AUDIO_S3_PREFIX", "act_it_out/")
+    config.x.cognito_pool_id = ENV["COGNITO_POOL_ID"].presence
+    config.x.cognito_provider_name = ENV["COGNITO_PROVIDER_NAME"].presence
 
     # Configuration for the application, engines, and railties goes here.
     #

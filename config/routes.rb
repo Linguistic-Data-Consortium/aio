@@ -53,6 +53,23 @@ Rails.application.routes.draw do
   get "/act_it_out", to: "act_it_out#index", as: :act_it_out
   get "/act_it_out/:version", to: "act_it_out#show", as: :act_it_out_version, constraints: { version: /[ab]/ }
 
+  # What a version's page records (ReadingSessionsController): a reading
+  # session begun, its takes, events and answers, and its finish. And a take's
+  # audio, where it's kept here.
+  post "/act_it_out/:version/reading_sessions", to: "reading_sessions#create", as: :act_it_out_reading_sessions,
+       constraints: { version: /[ab]/ }
+  scope "/act_it_out/reading_sessions/:id", controller: :reading_sessions, as: :act_it_out_reading_session do
+    post :takes
+    post :events
+    post :answers
+    post :finish
+    get "takes/:filename/audio", action: :audio, as: :take_audio, constraints: { filename: /[^\/]+/ }
+  end
+
+  # Short-lived S3 credentials through Cognito, for uploading takes from the
+  # browser when AUDIO_STORAGE is s3 (CognitoTokenController, as ugain's).
+  post "/token", to: "cognito_token#get_credentials"
+
   get "/dashboard", to: "pages#dashboard", as: :dashboard
 
   root "pages#home"

@@ -9,22 +9,37 @@
     vendor/act_it_out/version_a/app.js      her app.js
     public/act_it_out/a/audio/              her audio/
 
-  Her app.js runs as it did on her page: a plain script, after her markup,
-  run once when the page loads. So every visit to this page is a full page
-  load (turbo-visit-control), and leaving it is one too (its stylesheets
-  differ from every other page's), so her listeners and timers end with it.
-  Before it, aio's host.js defines the functions her code calls for the parts
-  aio handles itself.
+  Her app.js is an ES module, built by Vite from this version's entry point,
+  act_it_out_a (app/javascript/entrypoints; vite.config.ts says how), and run
+  once when the page loads. It imports what aio provides for the parts aio handles
+  itself (app/javascript/act_it_out: recording, the event log, answers, the
+  review list), and exports what those use of hers. Every visit to this page
+  is a full page load (turbo-visit-control), and leaving it is one too (its
+  stylesheets differ from every other page's), so her listeners and timers
+  end with it.
+
+  The wrapper carries what aio's modules need (server.js): the version, how
+  audio is kept (AUDIO_STORAGE), and the reading session in progress, if any.
 %>
 <% content_for :head do %>
   <meta name="turbo-visit-control" content="reload">
+  <%# For lib/ldcjs/aws_helper.js and act_it_out/s3.js, as ugain's layout says. %>
+  <meta name="s3-available" content="<%= CognitoTokenController.configured? %>">
+  <meta name="audio-s3-bucket" content="<%= Rails.application.config.x.audio_s3_bucket %>">
   <%# Her code asks for its clips as audio/<key>.mp3 and audio/<key>.json, next
       to its page. This makes that public/act_it_out/a/audio/, the version's
       own: the versions share some names for different recordings. Her markup
       has no relative links for it to change, and aio's are absolute. %>
   <base href="<%= act_it_out_version_path("a") %>/">
 <% end %>
-<div class="act-it-out act-it-out-a">
+<%= tag.div class: "act-it-out act-it-out-a", data: {
+      version: "a",
+      audio_storage: Take.audio_storage,
+      audio_s3_prefix: Rails.application.config.x.audio_s3_prefix,
+      reading_session: @reading_session&.for_page(url_for_audio: ->(t) {
+        act_it_out_reading_session_take_audio_path(t.reading_session_id, t.filename)
+      })&.to_json
+    } do %>
 <%= render "act_it_out/version_a_body" %>
-</div>
-<%= javascript_include_tag "act_it_out/host", "version_a/app" %>
+<% end %>
+<%= vite_javascript_tag "act_it_out_a" %>

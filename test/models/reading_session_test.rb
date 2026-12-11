@@ -13,12 +13,12 @@ class ReadingSessionTest < ActiveSupport::TestCase
     ReadingSession.create!({ version: "a", user: make_user, session_code: CODE }.merge(attrs))
   end
 
-  def with_store_audio(on)
-    was = Rails.application.config.x.store_audio
-    Rails.application.config.x.store_audio = on
+  def with_audio_storage(mode)
+    was = Rails.application.config.x.audio_storage
+    Rails.application.config.x.audio_storage = mode
     yield
   ensure
-    Rails.application.config.x.store_audio = was
+    Rails.application.config.x.audio_storage = was
   end
 
   # ── reading sessions ────────────────────────────────────────────────────
@@ -53,22 +53,34 @@ class ReadingSessionTest < ActiveSupport::TestCase
   end
 
   test "by default no audio is stored" do
-    with_store_audio(false) do
+    assert_equal "none", Rails.application.config.x.audio_storage
+    with_audio_storage("none") do
       take = make_session.takes.new(page: "listen", trial: 1, filename: "a.wav")
       take.audio.attach(io: StringIO.new("RIFF"), filename: "a.wav", content_type: "audio/wav")
       assert_not take.valid?
-      assert_match "STORE_AUDIO", take.errors[:audio].to_sentence
+      assert_match "AUDIO_STORAGE", take.errors[:audio].to_sentence
       assert_not take.save
       assert_equal 0, ActiveStorage::Blob.count
     end
   end
 
-  test "with STORE_AUDIO on, a take keeps its audio" do
-    with_store_audio(true) do
+  test "with AUDIO_STORAGE local, a take keeps its audio" do
+    with_audio_storage("local") do
       take = make_session.takes.new(page: "listen", trial: 1, filename: "a.wav")
       take.audio.attach(io: StringIO.new("RIFF"), filename: "a.wav", content_type: "audio/wav")
       assert take.save
       assert take.reload.audio.attached?
+    end
+  end
+
+  test "an S3 key only where AUDIO_STORAGE is s3" do
+    s = make_session
+    with_audio_storage("none") do
+      assert_not s.takes.new(page: "listen", trial: 1, filename: "a.wav", s3_key: "s3://bucket/a.wav").valid?
+    end
+    with_audio_storage("s3") do
+      assert s.takes.new(page: "listen", trial: 1, filename: "a.wav", s3_key: "s3://bucket/a.wav").valid?
+      assert_not s.takes.new(page: "listen", trial: 1, filename: "b.wav", s3_key: "not-a-key").valid?
     end
   end
 

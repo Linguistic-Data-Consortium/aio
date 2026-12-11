@@ -1,0 +1,22 @@
+{
+  "name": "aio",
+  "private": true,
+  "type": "module",
+  "description": "aio's JavaScript packages, for Act it Out, built by Vite (config/vite.json, vite.config.ts) as ugain builds its own. bin/setup installs them with bun.",
+  "dependencies": {
+    "@aws-sdk/client-cognito-identity": "^3.1161.0",
+    "@aws-sdk/client-s3": "^3.1161.0",
+    "@aws-sdk/client-transcribe": "^3.1161.0",
+    "@aws-sdk/credential-provider-cognito-identity": "^3.972.79",
+    "@aws-sdk/lib-storage": "^3.1161.0",
+    "@aws-sdk/s3-request-presigner": "^3.1161.0"
+  },
+  "devDependencies": {
+    "vite": "^7.3.7",
+    "vite-plugin-ruby": "^5.1.0"
+  },
+  "scripts": {
+    "build": "vite build",
+    "dev": "vite dev"
+  }
+}

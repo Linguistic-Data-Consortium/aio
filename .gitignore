@@ -58,3 +58,10 @@
 # creates it, and config/master.key with it, on a fresh clone.
 /config/credentials.yml.enc
 
+
+# JavaScript packages (package.json; bin/setup runs bun install) and what Vite
+# builds from them (config/vite.json).
+/node_modules
+/public/vite
+/public/vite-dev
+/public/vite-test

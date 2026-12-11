@@ -35,6 +35,18 @@ RUN apt-get update -qq && \
     apt-get install --no-install-recommends -y build-essential git libvips libyaml-dev pkg-config && \
     rm -rf /var/lib/apt/lists /var/cache/apt/archives
 
+# Node and bun, for building Act it Out's JavaScript with Vite, as ugain does.
+# Build-time only: they're in this stage, not base, so the final image doesn't
+# carry them, and production runs neither. Node 22, which Vite 7 needs (20.19+
+# or 22.12+). unzip is for bun's installer. Asking bun its version makes a
+# failed install fail here: `curl | bash` with nothing to run exits 0.
+RUN curl -fsSL https://deb.nodesource.com/setup_22.x | bash - && \
+    apt-get install --no-install-recommends -y nodejs unzip && \
+    rm -rf /var/lib/apt/lists /var/cache/apt/archives
+RUN curl -fsSL https://bun.sh/install | bash && \
+    "$HOME/.bun/bin/bun" --version
+ENV PATH="/root/.bun/bin:$PATH"
+
 # Install application gems
 COPY vendor/* ./vendor/
 COPY Gemfile Gemfile.lock ./
@@ -51,8 +63,17 @@ COPY . .
 # -j 1 disable parallel compilation to avoid a QEMU bug: https://github.com/rails/bootsnap/issues/495
 RUN bundle exec bootsnap precompile -j 1 app/ lib/
 
-# Precompiling assets for production without requiring secret RAILS_MASTER_KEY
+# JavaScript packages, from package.json and bun.lock.
+RUN bun install --frozen-lockfile
+
+# Precompiling assets for production without requiring secret RAILS_MASTER_KEY.
+# vite_ruby adds the Vite build to this, into public/vite.
 RUN SECRET_KEY_BASE_DUMMY=1 ./bin/rails assets:precompile
+
+# node_modules is only for building. Production serves public/vite and never
+# runs Vite (autoBuild is off outside development and test), so it goes here,
+# in the build stage, rather than reaching the final image.
+RUN rm -rf node_modules
 
 
 

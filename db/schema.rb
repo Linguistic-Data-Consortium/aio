@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_11_140000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_11_160000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -109,6 +109,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_140000) do
     t.datetime "recorded_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "s3_key"
     t.index ["reading_session_id", "filename"], name: "index_takes_on_reading_session_id_and_filename", unique: true
     t.index ["reading_session_id"], name: "index_takes_on_reading_session_id"
   end

@@ -22,8 +22,12 @@ class ActItOutController < ApplicationController
     # aio's own part: not the rest of aio's styles, which would reach into
     # her markup, nor hers anywhere else.
     @stylesheets = [ "version_#{v}/styles", "act_it_out" ]
+    # The reading session in progress for this version, which the page
+    # carries on (app/javascript/act_it_out/server.js), if there is one.
+    @reading_session = Current.user.reading_sessions.in_progress.where(version: v).order(:created_at).last
     render "version_#{v}"
   end
+
 
   private
     def require_act_it_out
