@@ -12,6 +12,12 @@ module Authentication
     end
   end
 
+  # The sign-in cookie's name. Rails' generator calls it session_id, and so do
+  # the sibling apps (ugain among them); cookies are kept per host, not per
+  # port, so on localhost signing in to one replaced the other's and signed
+  # you out of it. Renaming it signs everyone out once.
+  SESSION_COOKIE = :aio_session_id
+
   private
     def authenticated?
       resume_session
@@ -41,9 +47,9 @@ module Authentication
     # idle expiry was ported from has no such check, so it had to be kept
     # rather than overwritten.
     def find_session_by_cookie
-      return unless cookies.signed[:session_id]
+      return unless cookies.signed[SESSION_COOKIE]
 
-      session = Session.where.associated(:user).find_by(id: cookies.signed[:session_id])
+      session = Session.where.associated(:user).find_by(id: cookies.signed[SESSION_COOKIE])
       return unless session
 
       if session.updated_at < SESSION_IDLE_TIMEOUT.ago
@@ -55,7 +61,11 @@ module Authentication
       session
     end
 
+    # A page is sent to sign in, and back here after. A JSON request (Act it
+    # Out's page sending what it records) gets a plain 401 instead: a redirect
+    # to the sign-in page is followed silently by fetch and can't be read.
     def request_authentication
+      return head(:unauthorized) if request.format.json?
       session[:return_to_after_authenticating] = request.url
       redirect_to new_session_path
     end
@@ -67,13 +77,13 @@ module Authentication
     def start_new_session_for(user)
       user.sessions.create!(user_agent: request.user_agent, ip_address: request.remote_ip).tap do |session|
         Current.session = session
-        cookies.signed.permanent[:session_id] = { value: session.id, httponly: true, same_site: :lax }
+        cookies.signed.permanent[SESSION_COOKIE] = { value: session.id, httponly: true, same_site: :lax }
       end
     end
 
     def terminate_session
       Current.session.destroy
-      cookies.delete(:session_id)
+      cookies.delete(SESSION_COOKIE)
     end
 
 end

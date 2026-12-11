@@ -154,6 +154,33 @@ class ReadingSessionsTest < ActionDispatch::IntegrationTest
     assert_response :forbidden
   end
 
+  # ── a lost sign-in ──────────────────────────────────────────────────────
+
+  test "signed out, what the page sends gets a 401, not a redirect it can't read" do
+    rs = begin_session
+    delete session_path
+    post act_it_out_reading_session_events_path(rs), params: { events: [] }, as: :json
+    assert_response :unauthorized
+  end
+
+  test "a stale CSRF token gets a 401 from JSON, and Rails' 422 from a form" do
+    ActionController::Base.allow_forgery_protection = true
+    post act_it_out_reading_sessions_path("a"), params: { session_code: CODE }, as: :json,
+         headers: { "X-CSRF-Token" => "stale" }
+    assert_response :unauthorized
+    assert_equal 0, ReadingSession.count
+
+    delete session_path, params: { authenticity_token: "stale" }
+    assert_response :unprocessable_entity
+  ensure
+    ActionController::Base.allow_forgery_protection = false
+  end
+
+  test "the sign-in cookie is aio's own, not the generator's session_id" do
+    assert cookies[Authentication::SESSION_COOKIE.to_s].present?
+    assert_nil cookies["session_id"]
+  end
+
   test "the S3 token says it isn't configured, by default" do
     post "/token", as: :json
     assert_response :service_unavailable
