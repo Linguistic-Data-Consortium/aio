@@ -3,6 +3,9 @@ class User < ApplicationRecord
   has_many :sessions, dependent: :destroy
   has_many :group_users, dependent: :destroy
   has_many :groups, through: :group_users
+  # Act it Out's reading sessions this account ran. Kept if the account goes:
+  # the children's records aren't the adult's to take with them.
+  has_many :reading_sessions, dependent: :restrict_with_error
   belongs_to :invite_sent_by, class_name: "User", optional: true
 
   normalizes :email_address, with: ->(e) { e.strip.downcase }
@@ -99,7 +102,26 @@ class User < ApplicationRecord
   ACT_IT_OUT_GROUP = "Act It Out Test"
 
   def act_it_out?
-    admin? || groups.where("LOWER(groups.name) = ?", ACT_IT_OUT_GROUP.downcase).exists?
+    admin? || in_group?(ACT_IT_OUT_GROUP)
+  end
+
+  # The group for Act it Out's further features, such as downloading the
+  # recordings, without being a site admin. Made by db/seeds.rb, and found by
+  # name. As in ugain, being an admin doesn't make you a member; but admins
+  # may use the features anyway (reading_passage_data?).
+  READING_PASSAGE_ADMINS = "Reading Passage Admins"
+
+  def reading_passage_admin?
+    in_group?(READING_PASSAGE_ADMINS)
+  end
+
+  # Who may use those features: the group's members, and admins.
+  def reading_passage_data?
+    admin? || reading_passage_admin?
+  end
+
+  def in_group?(name)
+    groups.where("LOWER(groups.name) = ?", name.downcase).exists?
   end
 
   def display_name

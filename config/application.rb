@@ -25,6 +25,13 @@ module Aio
     # while sending it, because only the password reset consults the flag.
     config.x.mail_enabled = ENV["MAIL_ENABLED"] == "true"
 
+    # Whether Act it Out keeps the children's recordings. Off by default: a
+    # take is recorded (its page, trial, length and file name) but its audio
+    # is not stored anywhere. Set STORE_AUDIO=true to keep the audio, through
+    # Active Storage, on the server's disk (storage/) unless config/storage.yml
+    # and active_storage.service say otherwise. See Take.
+    config.x.store_audio = ENV["STORE_AUDIO"] == "true"
+
     # Configuration for the application, engines, and railties goes here.
     #
     # These settings can be overridden in specific environments using the files

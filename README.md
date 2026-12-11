@@ -94,6 +94,14 @@ There is one role, admin, plus groups: named sets of users that admins create
 and fill from **Groups**. Anyone who is not an admin and in no group is a basic
 user.
 
+Two groups mean something to the app, found by name, and `bin/rails db:seed`
+makes both:
+
+- **Act It Out Test**: its members, and admins, may use Act it Out.
+- **Reading Passage Admins**: its members, and admins, may use Act it Out's
+  further features, such as downloading the recordings. Being an admin doesn't
+  make you a member.
+
 ## Act it Out
 
 The Act it Out pages (`/act_it_out`, for admins and the Act It Out Test group)
@@ -104,6 +112,24 @@ for each version, `app/views/act_it_out/_version_<v>_body.html.erb`,
 `vendor/act_it_out/version_<v>/` (`styles.css`, `app.js`) and
 `public/act_it_out/<v>/audio/`. `app/views/act_it_out/version_<v>.html.erb` says
 how aio runs it.
+
+What a run records is kept in four tables. There's no child's name anywhere,
+for the IRB:
+
+- `reading_sessions`: one child's run through one version, from the start
+  screen to Next Child. It has her session code (`PIGS-<time>-<4 characters>`)
+  and the reader ID made from its last four characters, the version, the account
+  that ran it, and when it finished.
+- `takes`: each recording, by page and trial, with her file name and length.
+- `answers`: each answer given. A changed answer is a new row, and the latest
+  is the one that stands.
+- `reading_session_events`: her event log.
+
+The audio of the recordings is **not stored by default**: a take is recorded,
+but its audio isn't kept anywhere. Set `STORE_AUDIO=true` to keep it, through
+Active Storage, on the server's disk under `storage/` (in a Kamal deploy, the
+same volume as the databases, so back it up), or wherever `config/storage.yml`
+and `active_storage.service` point instead.
 
 ## Tests
 

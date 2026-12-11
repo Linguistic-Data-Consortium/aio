@@ -10,3 +10,7 @@
 
 # The group whose members may use Act it Out (User::ACT_IT_OUT_GROUP).
 Group.find_or_create_by!(name: User::ACT_IT_OUT_GROUP)
+
+# The group whose members may use Act it Out's further features, such as
+# downloading the recordings (User::READING_PASSAGE_ADMINS).
+Group.find_or_create_by!(name: User::READING_PASSAGE_ADMINS)
