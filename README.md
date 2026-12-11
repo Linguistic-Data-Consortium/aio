@@ -55,11 +55,7 @@ cp config/deploy.yml.example config/deploy.yml
 Then fill in your own servers, registry and image name. Your copy stays out of
 the repository, so a public clone carries nobody's hosts.
 
-## Accounts without email
-
-The app is built to run with no outbound email, and that is the default:
-`MAIL_ENABLED` is off unless set to `true` in the environment. Nothing needs
-mail to work.
+## Accounts
 
 - **Invitations, the only way in.** There is no sign-up. An admin invites
   people from **Invitations**. Each pending invitation's link is on that page,
@@ -74,9 +70,6 @@ mail to work.
 Links are of the form `/invites/accept#<token>` and `/recover#<token>`. A
 browser never sends the part after `#`, so tokens stay out of the server's
 logs. The page posts it once it has loaded.
-
-If you do set `MAIL_ENABLED`, invitations are also emailed. There is no
-emailed password reset either way.
 
 ### The first admin
 
