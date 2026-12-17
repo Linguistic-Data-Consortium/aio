@@ -72,5 +72,5 @@ gem "aws-sdk-cognitoidentity", "~> 1.31"
 # vite_ruby 3.9.x accepts vite-plugin-ruby ^5.1.0 in package.json, and vite_ruby
 # 3.10+ rejects the v5 plugin. The check reads the range as written in
 # package.json, so keep it "^5.1.0" there even if `bun update` rewrites it.
-gem "vite_rails", "= 3.0.20"
+gem "vite_rails", "3.11.1"
 gem "vite_ruby",  "= 3.9.2"
