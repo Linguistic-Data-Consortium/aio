@@ -65,7 +65,7 @@ group :test do
   gem "selenium-webdriver"
 end
 
-gem "aws-sdk-cognitoidentity", "~> 1.31"
+gem "aws-sdk-cognitoidentity", "~> 1.107"
 
 # Vite, for Act it Out's JavaScript and the npm packages it uses (the AWS SDK),
 # as ugain builds its own. Pinned to ugain's working pair: vite_rails 3.0.x with
